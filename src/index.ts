@@ -13,6 +13,7 @@ export * from './prompts/breadcrumb';
 export * from './prompts/breadcrumb-search';
 export * from './prompts/byte';
 export * from './prompts/calculator';
+export * from './prompts/color';
 export * from './prompts/connection-string';
 export * from './prompts/curl';
 export * from './prompts/data-inspector';

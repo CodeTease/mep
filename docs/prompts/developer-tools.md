@@ -117,7 +117,10 @@ submits the template unchanged.
 
 ## Color
 
-The `color` prompt is a color picker supporting Hex, RGB, and HSL formats.
+Pass `initial` as a six-digit hex color. The `format` option controls the displayed and
+returned string. For example, `#336699` produces `#336699` with `"hex"` (the default),
+`rgb(51, 102, 153)` with `"rgb"`, or `hsl(210, 50%, 40%)` with `"hsl"`. HSL components
+are rounded to at most two decimal places.
 
 ```typescript
 const primaryColor = await MepCLI.color({

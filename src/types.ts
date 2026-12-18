@@ -276,6 +276,7 @@ export interface TreeSelectOptions<V> extends BaseOptions {
 
 export interface ColorOptions extends BaseOptions {
     initial?: string; // Hex support (e.g. "#3B82F6")
+    /** Format of the displayed and returned color. Defaults to uppercase hex. */
     format?: 'hex' | 'rgb' | 'hsl';
 }
 
