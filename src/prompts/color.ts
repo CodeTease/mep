@@ -9,6 +9,7 @@ interface RGB {
     b: number;
 }
 
+/** Pick a color with RGB sliders and return it in the requested format. */
 export class ColorPrompt extends Prompt<string, ColorOptions> {
     private rgb: RGB;
     private activeChannel: 'r' | 'g' | 'b' = 'r';
@@ -29,8 +30,32 @@ export class ColorPrompt extends Prompt<string, ColorOptions> {
             : { r: 0, g: 0, b: 0 };
     }
 
-    private rgbToHex(r: number, g: number, b: number): string {
+    private formatColor(): string {
+        const { r, g, b } = this.rgb;
+        if (this.options.format === 'rgb') return `rgb(${r}, ${g}, ${b})`;
+        if (this.options.format === 'hsl') return this.formatHsl(r / 255, g / 255, b / 255);
         return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+    }
+
+    private formatHsl(r: number, g: number, b: number): string {
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const chroma = max - min;
+        const lightness = (max + min) / 2;
+        let hue = 0;
+        let saturation = 0;
+
+        if (chroma > 0) {
+            saturation = chroma / (1 - Math.abs(2 * lightness - 1));
+            if (max === r) hue = (g - b) / chroma;
+            else if (max === g) hue = (b - r) / chroma + 2;
+            else hue = (r - g) / chroma + 4;
+            hue = (hue * 60 + 360) % 360;
+        }
+
+        // Keep enough precision to recover the original 8-bit channels.
+        const round = (value: number) => Math.round(value * 100) / 100;
+        return `hsl(${round(hue)}, ${round(saturation * 100)}%, ${round(lightness * 100)}%)`;
     }
 
     // Helper to format ANSI TrueColor background
@@ -40,10 +65,9 @@ export class ColorPrompt extends Prompt<string, ColorOptions> {
 
     protected render(_firstRender: boolean): void {
         const { r, g, b } = this.rgb;
-        const hex = this.rgbToHex(r, g, b);
 
         let output = `${theme.title}${this.options.message}${ANSI.RESET} `;
-        output += `${ANSI.BOLD}${hex}${ANSI.RESET}\n\n`;
+        output += `${ANSI.BOLD}${this.formatColor()}${ANSI.RESET}\n\n`;
 
         // Preview Block
         if (this.capabilities.hasTrueColor) {
@@ -140,7 +164,7 @@ export class ColorPrompt extends Prompt<string, ColorOptions> {
         }
 
         if (char === '\r' || char === '\n') {
-            this.submit(this.rgbToHex(this.rgb.r, this.rgb.g, this.rgb.b));
+            this.submit(this.formatColor());
             return;
         }
     }
