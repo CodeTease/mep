@@ -35,7 +35,7 @@ const stars = await MepCLI.rating({
 
 ## Slider
 
-The `slider` prompt selects a value within a range by dragging a handle.
+Use the arrow keys or scroll the mouse wheel to change the value of a `slider`.
 
 ```typescript
 const volume = await MepCLI.slider({
@@ -47,7 +47,9 @@ const volume = await MepCLI.slider({
 });
 ```
 
-If `min` and `max` are equal, the track has no length: the slider renders the handle at the start so the fixed value stays visible.
+The handle starts at `initial`. Values outside the range start at the nearest endpoint. Omitting `initial` or passing `NaN` starts the slider at `min`. Press Enter to accept that starting value.
+
+If `min` and `max` are equal, the slider renders the handle at the start of the track.
 
 ## Range
 

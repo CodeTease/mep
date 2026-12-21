@@ -4,18 +4,28 @@ import { symbols } from '../symbols';
 import { theme } from '../theme';
 import type { MouseEvent, SliderOptions } from '../types';
 
-// --- Implementation: Slider Prompt ---
+/** Select a number on a slider, starting with the initial value clamped to the range. */
 export class SliderPrompt extends Prompt<number, SliderOptions> {
     constructor(options: SliderOptions) {
         super(options);
-        this.value = options.initial ?? options.min;
+        const { min, max } = options;
+        const initial = options.initial ?? min;
+        this.value = initial;
+        if (Number.isNaN(initial) || initial < min) this.value = min;
+        else if (initial > max) this.value = max;
     }
 
     protected render(_firstRender: boolean) {
         const width = 20;
-        const range = this.options.max - this.options.min;
-        // Avoid division by zero if min === max: keep the handle visible at the start.
-        const ratio = range === 0 ? 0 : (this.value - this.options.min) / range;
+        const { min, max } = this.options;
+        let range = max - min;
+        let offset = this.value - min;
+        // Opposite finite bounds can overflow when subtracted. Halving both distances preserves the ratio.
+        if (range === Infinity) {
+            range = max / 2 - min / 2;
+            offset = this.value / 2 - min / 2;
+        }
+        const ratio = range === 0 ? 0 : offset / range;
         const pos = Math.round(ratio * width);
 
         let bar = '';
