@@ -16,7 +16,7 @@ console.log(`You pressed: ${key}`);
 
 ### Filtering Keys
 
-You can restrict input to specific keys using the `keys` option (though `keypress` is primarily for detection, `Confirm` or `Select` are better for specific choices).
+Use `keys` to restrict input. Letter matching is case-insensitive, so `keys: ["a"]` accepts both `a` and `A` and returns the letter as typed.
 
 ## Key Handling in Prompts
 
