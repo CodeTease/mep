@@ -61,6 +61,47 @@ describe("AutocompletePrompt", () => {
     expect(stdoutSpy).not.toHaveBeenCalled();
   });
 
+  it("should keep loading while a stale search resolves before the newer one", async () => {
+    const resolvers: Record<
+      string,
+      (choices: Array<{ title: string; value: string }>) => void
+    > = {};
+    const prompt = new AutocompletePrompt({
+      message: "Auto",
+      suggest: (input) =>
+        new Promise((resolve) => {
+          resolvers[input] = resolve;
+        }),
+    });
+
+    const resolveSearch = (query: string, value: string) => {
+      const resolve = resolvers[query];
+      if (!resolve) throw new Error(`Search "${query}" did not start`);
+      resolve([{ title: value, value }]);
+    };
+
+    const promise = prompt.run();
+    await delay(400);
+    resolveSearch("", "initial");
+    await delay(10);
+
+    sendKey("a");
+    await delay(400);
+    sendKey("b");
+    await delay(400);
+
+    // The older search resolves while the newer search is still pending.
+    resolveSearch("a", "old");
+    await delay(10);
+    expect((prompt as any).loading).toBe(true);
+    expect((prompt as any).choices).toEqual([{ title: "initial", value: "initial" }]);
+
+    resolveSearch("ab", "new");
+    await delay(10);
+    sendKey("\r");
+    await expect(promise).resolves.toBe("new");
+  });
+
   it("should not render after cancellation while a search is pending", async () => {
     const prompt = new AutocompletePrompt({
       message: "Auto",

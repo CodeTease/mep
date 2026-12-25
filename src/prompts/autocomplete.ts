@@ -17,6 +17,7 @@ export class AutocompletePrompt<V> extends Prompt<V, AutocompleteOptions<V>> {
     private readonly pageSize: number = 7;
     private hasSearched: boolean = false;
     private disposed: boolean = false;
+    private searchId: number = 0;
 
     constructor(options: AutocompleteOptions<V>) {
         super(options);
@@ -28,6 +29,7 @@ export class AutocompletePrompt<V> extends Prompt<V, AutocompleteOptions<V>> {
         if (this.debounceTimer) clearTimeout(this.debounceTimer);
         if (this.disposed) return;
 
+        const searchId = ++this.searchId;
         this.loading = true;
         this.startSpinner();
         this.render(false);
@@ -38,18 +40,18 @@ export class AutocompletePrompt<V> extends Prompt<V, AutocompleteOptions<V>> {
             try {
                 const results = await this.options.suggest(query);
                 // Discard results that arrive after the prompt has settled or after
-                // the user typed something else.
-                if (this.disposed || query !== this.input) return;
+                // a newer search has started.
+                if (this.disposed || searchId !== this.searchId) return;
 
                 this.choices = results.slice(0, this.options.limit || 10);
                 this.selectedIndex = 0;
                 this.scrollTop = 0;
                 this.hasSearched = true;
             } catch (_err) {
-                if (this.disposed) return;
+                if (this.disposed || searchId !== this.searchId) return;
                 this.choices = [];
             } finally {
-                if (!this.disposed) {
+                if (!this.disposed && searchId === this.searchId) {
                     this.loading = false;
                     this.stopSpinner();
                     this.render(false);
