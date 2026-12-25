@@ -8,12 +8,12 @@ export class RatingPrompt extends Prompt<number, RatingOptions> {
     constructor(options: RatingOptions) {
         super(options);
         // Default to min if initial is not provided
-        this.value = options.initial ?? (options.min || 1);
+        this.value = options.initial ?? options.min ?? 1;
     }
 
     protected render(_firstRender: boolean) {
-        const min = this.options.min || 1;
-        const max = this.options.max || 5;
+        const min = this.options.min ?? 1;
+        const max = this.options.max ?? 5;
 
         // Render stars
         let stars = '';
@@ -30,8 +30,8 @@ export class RatingPrompt extends Prompt<number, RatingOptions> {
     }
 
     protected handleInput(char: string) {
-        const min = this.options.min || 1;
-        const max = this.options.max || 5;
+        const min = this.options.min ?? 1;
+        const max = this.options.max ?? 5;
 
         if (char === '\r' || char === '\n') {
             this.submit(this.value);
@@ -53,7 +53,7 @@ export class RatingPrompt extends Prompt<number, RatingOptions> {
             }
         }
 
-        // Number keys (1-9)
+        // Number keys (0-9)
         const num = parseInt(char, 10);
         if (!Number.isNaN(num)) {
             if (num >= min && num <= max) {
@@ -64,8 +64,8 @@ export class RatingPrompt extends Prompt<number, RatingOptions> {
     }
 
     protected handleMouse(event: MouseEvent) {
-        const min = this.options.min || 1;
-        const max = this.options.max || 5;
+        const min = this.options.min ?? 1;
+        const max = this.options.max ?? 5;
 
         if (event.action === 'scroll') {
             if (event.scroll === 'up') {
