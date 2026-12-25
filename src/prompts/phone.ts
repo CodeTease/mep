@@ -410,7 +410,7 @@ export class PhonePrompt extends Prompt<string, PhoneOptions> {
             }
         }
 
-        if (!this.options.validate && this.rawNumber.length === 0) {
+        if (this.rawNumber.length === 0) {
             this.errorMsg = 'Please enter a phone number';
             this.render(false);
             return;

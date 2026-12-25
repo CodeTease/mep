@@ -48,6 +48,8 @@ const mobile = await MepCLI.phone({
 });
 ```
 
+An empty phone number is rejected; pressing `Enter` without entering any digits keeps the prompt open and displays an error.
+
 ## OTP
 
 The `otp` (One-Time Password) prompt accepts a fixed-length numeric code, typically for 2FA.

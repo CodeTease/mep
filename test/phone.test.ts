@@ -236,4 +236,100 @@ describe("PhonePrompt", () => {
     sendKey("\u0003");
     await expect(promise).rejects.toThrow("User force closed");
   });
+
+  it("should reject an empty number and allow submitting after entering digits", async () => {
+    const prompt = new PhonePrompt({
+      message: "Phone",
+      defaultCountry: "US",
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("\r");
+
+    let settled = false;
+    promise.then(
+      () => (settled = true),
+      () => (settled = true),
+    );
+    await delay(20);
+    expect(settled).toBe(false);
+
+    const output = stdoutSpy.mock.calls.map((call) => String(call[0])).join("");
+    expect(output).toContain("Please enter a phone number");
+
+    "2025550123".split("").forEach((k) => sendKey(k));
+    await delay(10);
+    sendKey("\r");
+
+    await expect(promise).resolves.toBe("+12025550123");
+  });
+
+  it("should reject an empty number even when a validate callback is provided", async () => {
+    let validatedValue = "";
+    let validationCalls = 0;
+    const prompt = new PhonePrompt({
+      message: "Phone",
+      defaultCountry: "US",
+      validate: (value) => {
+        validationCalls++;
+        validatedValue = value;
+        return true;
+      },
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("\r");
+
+    let settled = false;
+    promise.then(
+      () => (settled = true),
+      () => (settled = true),
+    );
+    await delay(20);
+    expect(settled).toBe(false);
+    expect(validationCalls).toBe(0);
+
+    const output = stdoutSpy.mock.calls.map((call) => String(call[0])).join("");
+    expect(output).toContain("Please enter a phone number");
+
+    "2025550123".split("").forEach((k) => sendKey(k));
+    await delay(10);
+    sendKey("\r");
+
+    await expect(promise).resolves.toBe("+12025550123");
+    expect(validationCalls).toBe(1);
+    expect(validatedValue).toBe("+12025550123");
+  });
+
+  it("should reject when all entered digits are deleted", async () => {
+    const prompt = new PhonePrompt({
+      message: "Phone",
+      defaultCountry: "US",
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("1");
+    sendKey("\u007f");
+    sendKey("\r");
+
+    let settled = false;
+    promise.then(
+      () => (settled = true),
+      () => (settled = true),
+    );
+    await delay(20);
+    expect(settled).toBe(false);
+
+    const output = stdoutSpy.mock.calls.map((call) => String(call[0])).join("");
+    expect(output).toContain("Please enter a phone number");
+
+    sendKey("\u0003");
+    await expect(promise).rejects.toThrow("User force closed");
+  });
 });
