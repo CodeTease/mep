@@ -39,8 +39,7 @@ export class KeypressPrompt extends Prompt<string, KeypressOptions> {
         // Check against whitelist
         if (this.options.keys) {
             const allowed = this.options.keys.map((k) => k.toLowerCase());
-            // Check normalized name or exact char
-            if (!allowed.includes(keyName) && !allowed.includes(char)) {
+            if (!allowed.includes(keyName.toLowerCase()) && !allowed.includes(char.toLowerCase())) {
                 return;
             }
         }
