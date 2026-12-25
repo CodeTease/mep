@@ -60,6 +60,7 @@ export class DependencyPrompt<V> extends Prompt<V[], DependencyOptions<V>> {
             visited.add(current.idx);
 
             const currentItem = choices[current.idx];
+            if (!currentItem) continue;
 
             if (current.val) {
                 // Turning ON
@@ -238,6 +239,7 @@ export class DependencyPrompt<V> extends Prompt<V[], DependencyOptions<V>> {
 
         // Space Toggle
         if (char === ' ') {
+            if (this.options.choices.length === 0) return;
             const currentChecked = this.checkedState[this.selectedIndex];
             // Toggle
             const newState = !currentChecked;
