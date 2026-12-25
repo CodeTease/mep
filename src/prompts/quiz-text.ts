@@ -34,7 +34,7 @@ export class QuizTextPrompt extends TextPrompt<QuizTextOptions> {
     }
 
     protected submit(value: string) {
-        if (this.status === 'verifying') {
+        if (this.closed || this.status === 'verifying') {
             return;
         }
 
@@ -68,6 +68,8 @@ export class QuizTextPrompt extends TextPrompt<QuizTextOptions> {
     }
 
     protected render(firstRender: boolean) {
+        if (this.closed) return;
+
         if (this.status !== 'revealed') {
             super.render(firstRender);
             return;
