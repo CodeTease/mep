@@ -45,6 +45,7 @@ export * from './prompts/seat';
 export * from './prompts/select-range';
 export * from './prompts/semver';
 export * from './prompts/shortcut';
+export * from './prompts/slider';
 export * from './prompts/slot';
 export * from './prompts/sort-grid';
 export * from './prompts/spreadsheet';
