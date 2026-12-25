@@ -7,7 +7,7 @@ import { MultiColumnSelectPrompt } from './multi-column-select';
 
 export class FuzzyMultiColumnPrompt<V> extends MultiColumnSelectPrompt<V> {
     private filteredResults: any[] = [];
-    private debounceTimer: any;
+    private debounceTimer?: ReturnType<typeof setTimeout>;
 
     constructor(options: MultiColumnSelectOptions<V>) {
         super(options);
@@ -47,7 +47,13 @@ export class FuzzyMultiColumnPrompt<V> extends MultiColumnSelectPrompt<V> {
         super.handleInput(char);
     }
 
+    protected cleanup() {
+        clearTimeout(this.debounceTimer);
+        super.cleanup();
+    }
+
     private performSearch() {
+        clearTimeout(this.debounceTimer);
         if (!this.searchBuffer) {
             this.filteredResults = this.options.choices;
         } else {
