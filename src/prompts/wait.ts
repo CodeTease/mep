@@ -20,7 +20,17 @@ export class WaitPrompt extends Prompt<void, WaitOptions> {
     }
 
     public run(): Promise<void> {
+        if (this.remaining <= 0) {
+            this.isDone = true;
+            const promise = super.run();
+            if (this.options.autoSubmit) {
+                this.submit();
+            }
+            return promise;
+        }
+
         // Start the countdown immediately upon running
+        const promise = super.run();
         this.timer = setInterval(() => {
             this.remaining--;
             if (this.remaining <= 0) {
@@ -37,7 +47,7 @@ export class WaitPrompt extends Prompt<void, WaitOptions> {
             }
         }, 1000);
 
-        return super.run();
+        return promise;
     }
 
     private stopTimer() {
