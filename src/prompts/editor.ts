@@ -12,6 +12,7 @@ export class EditorPrompt extends Prompt<string, EditorOptions> {
     private errorMsg: string = '';
     private status: 'pending' | 'editing' | 'done' = 'pending';
     private tempFilePath: string | null = null;
+    private autoLaunchTimer?: NodeJS.Timeout;
 
     constructor(options: EditorOptions) {
         super(options);
@@ -22,6 +23,10 @@ export class EditorPrompt extends Prompt<string, EditorOptions> {
     }
 
     protected cleanup() {
+        if (this.autoLaunchTimer) {
+            clearTimeout(this.autoLaunchTimer);
+            this.autoLaunchTimer = undefined;
+        }
         if (this.tempFilePath) {
             try {
                 if (fs.existsSync(this.tempFilePath)) {
@@ -57,7 +62,8 @@ export class EditorPrompt extends Prompt<string, EditorOptions> {
         if (firstRender && this.options.waitUserInput === false) {
             // We need to delay slightly to ensure the render frame is flushed
             // and raw mode setup is complete from .run()
-            setTimeout(() => {
+            this.autoLaunchTimer = setTimeout(() => {
+                this.autoLaunchTimer = undefined;
                 this.spawnEditor();
             }, 50);
         }
@@ -94,6 +100,10 @@ export class EditorPrompt extends Prompt<string, EditorOptions> {
     }
 
     private spawnEditor() {
+        if (this.autoLaunchTimer) {
+            clearTimeout(this.autoLaunchTimer);
+            this.autoLaunchTimer = undefined;
+        }
         if (this.status !== 'pending') return;
 
         // An external editor needs a real terminal to attach to. Without one
