@@ -35,6 +35,12 @@ export class HeatmapPrompt extends Prompt<number[][], HeatmapOptions> {
         });
         output += '\n';
 
+        const legendByValue = new Map<number, HeatmapLegend>();
+        for (const entry of this.options.legend) {
+            // Keep the first entry for duplicate values.
+            if (!legendByValue.has(entry.value)) legendByValue.set(entry.value, entry);
+        }
+
         // Grid
         for (let r = 0; r < this.options.rows.length; r++) {
             const rowLabel = this.options.rows[r].substring(0, 4).padStart(4);
@@ -42,7 +48,7 @@ export class HeatmapPrompt extends Prompt<number[][], HeatmapOptions> {
 
             for (let c = 0; c < this.options.columns.length; c++) {
                 const val = this.grid[r][c];
-                const legend = this.getLegend(val);
+                const legend = legendByValue.get(val);
                 const char = legend?.char || '?';
                 const color = legend?.color || ((s: string) => s);
 
@@ -66,10 +72,6 @@ export class HeatmapPrompt extends Prompt<number[][], HeatmapOptions> {
         output += '\n' + ANSI.FG_GRAY + '(Arrows to move, Space to cycle, 0-9 to set)' + ANSI.RESET;
 
         this.renderFrame(output);
-    }
-
-    private getLegend(val: number): HeatmapLegend | undefined {
-        return this.options.legend.find((l) => l.value === val);
     }
 
     protected handleMouse(event: MouseEvent): void {
