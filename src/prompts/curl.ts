@@ -119,7 +119,7 @@ export class CurlPrompt extends Prompt<CurlResult, CurlOptions> {
         this.render(false);
     }
 
-    private generateCommand(multiline: boolean = false): string {
+    private generateCommand(multiline: boolean = false, preview: boolean = false): string {
         // Force single line for CMD
         if (this.shell === 'cmd') {
             multiline = false;
@@ -144,7 +144,7 @@ export class CurlPrompt extends Prompt<CurlResult, CurlOptions> {
         const urlStr = this.url;
         if (urlStr) {
             cmd += `${continuation}${strategy.escape(urlStr)}`;
-        } else if (multiline) {
+        } else if (preview) {
             cmd += `${continuation}${strategy.escape('http://localhost...')}`;
         }
 
@@ -216,7 +216,7 @@ export class CurlPrompt extends Prompt<CurlResult, CurlOptions> {
         // Preview
         output += `\n${ANSI.BOLD}Preview:${ANSI.RESET}\n`;
         // Use multiline mode for preview
-        const cmd = this.generateCommand(true);
+        const cmd = this.generateCommand(true, true);
         // Syntax highlight command (basic)
         output += `${ANSI.FG_CYAN}${cmd}${ANSI.RESET}\n`;
 
