@@ -222,5 +222,12 @@ describe("Highlighting", () => {
       const input = "plain text";
       expect(highlight(input, "txt")).toBe(input);
     });
+    it("should not resolve inherited object properties as highlighters", () => {
+      const input = "ORIGINAL";
+      expect(highlight(input, "__proto__")).toBe(input);
+      expect(highlight(input, "constructor")).toBe(input);
+      expect(highlight(input, "toString")).toBe(input);
+      expect(highlight(input, "hasOwnProperty")).toBe(input);
+    });
   });
 });

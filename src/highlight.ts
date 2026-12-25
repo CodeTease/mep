@@ -192,7 +192,7 @@ const highlighters: Record<string, Highlighter> = {
 
 export function highlight(code: string, language: string): string {
     const lang = language.toLowerCase();
-    const highlightFunc = highlighters[lang];
+    const highlightFunc = Object.prototype.hasOwnProperty.call(highlighters, lang) ? highlighters[lang] : undefined;
 
     if (highlightFunc) {
         return highlightFunc(code);
