@@ -66,7 +66,8 @@ export class WaitPrompt extends Prompt<void, WaitOptions> {
         let output = `${theme.title}${this.options.message}${ANSI.RESET} `;
 
         if (this.isDone) {
-            output += `${theme.success}Done! Press Enter to continue.${ANSI.RESET}`;
+            const prompt = this.options.autoSubmit ? 'Done!' : 'Done! Press Enter to continue.';
+            output += `${theme.success}${prompt}${ANSI.RESET}`;
         } else {
             // Fun countdown visualization
             output += `${theme.muted}Please wait... ${this.remaining}s${ANSI.RESET}`;
