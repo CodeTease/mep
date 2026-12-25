@@ -116,6 +116,18 @@ class InputProbe extends Prompt<string, {}> {
   }
 }
 
+class ImmediateSubmitProbe extends Prompt<string, {}> {
+  protected render(_firstRender: boolean): void {
+    this.submit("done");
+  }
+
+  protected handleInput(_char: string, _key: Buffer): void {}
+
+  public dispose(): void {
+    this.cleanup();
+  }
+}
+
 describe("Prompt input listeners", () => {
   it("should not duplicate the data listener when resumed repeatedly", () => {
     const stdoutSpy = jest
@@ -134,6 +146,23 @@ describe("Prompt input listeners", () => {
       probe.resume();
       probe.resume();
       expect(process.stdin.listenerCount("data")).toBe(baseline + 1);
+    } finally {
+      probe.dispose();
+      stdoutSpy.mockRestore();
+    }
+
+    expect(process.stdin.listenerCount("data")).toBe(baseline);
+  });
+
+  it("should not leak its data listener when submitting during the initial render", async () => {
+    const stdoutSpy = jest
+      .spyOn(process.stdout, "write")
+      .mockImplementation(() => true);
+    const baseline = process.stdin.listenerCount("data");
+    const probe = new ImmediateSubmitProbe({});
+
+    try {
+      await expect(probe.run()).resolves.toBe("done");
     } finally {
       probe.dispose();
       stdoutSpy.mockRestore();
