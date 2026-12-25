@@ -8,6 +8,7 @@ export class GaugePrompt extends Prompt<string, GaugeOptions> {
     private direction: 1 | -1 = 1;
     private running: boolean = true;
     private timer?: NodeJS.Timeout;
+    private submitTimer?: NodeJS.Timeout;
     private readonly width: number;
     private readonly safeZoneHalf: number;
     private readonly warnZoneHalf: number;
@@ -84,7 +85,8 @@ export class GaugePrompt extends Prompt<string, GaugeOptions> {
         this.render(false);
 
         // Wait a moment to show result, then submit
-        setTimeout(() => {
+        this.submitTimer = setTimeout(() => {
+            this.submitTimer = undefined;
             this.submit(this.result!); // Force non-null
         }, 800);
     }
@@ -143,6 +145,7 @@ export class GaugePrompt extends Prompt<string, GaugeOptions> {
 
     protected cleanup() {
         if (this.timer) clearTimeout(this.timer);
+        if (this.submitTimer) clearTimeout(this.submitTimer);
         super.cleanup();
     }
 }
