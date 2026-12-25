@@ -65,7 +65,10 @@ export class GaugePrompt extends Prompt<string, GaugeOptions> {
 
     private stop() {
         this.running = false;
-        if (this.timer) clearTimeout(this.timer);
+        if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = undefined;
+        }
 
         // Calculate score
         const center = 50;
@@ -144,8 +147,15 @@ export class GaugePrompt extends Prompt<string, GaugeOptions> {
     }
 
     protected cleanup() {
-        if (this.timer) clearTimeout(this.timer);
-        if (this.submitTimer) clearTimeout(this.submitTimer);
+        this.running = false;
+        if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = undefined;
+        }
+        if (this.submitTimer) {
+            clearTimeout(this.submitTimer);
+            this.submitTimer = undefined;
+        }
         super.cleanup();
     }
 }
