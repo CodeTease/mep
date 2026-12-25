@@ -69,20 +69,8 @@ export class PatternPrompt extends Prompt<number[], PatternOptions> {
             this.drawLine(buffer, this.path[i], this.path[i + 1]);
         }
 
-        // Draw nodes
-        for (let r = 0; r < this.rows; r++) {
-            for (let c = 0; c < this.cols; c++) {
-                const index = this.getIndex(r, c);
-                const isSelected = this.path.includes(index);
-
-                // Calculate buffer position
-                const by = r * this.nodeSpacingY;
-                const bx = c * this.nodeSpacingX;
-
-                // Mark node in buffer (will be stylized later)
-                buffer[by][bx] = isSelected ? '●' : '○';
-            }
-        }
+        const selected = new Set(this.path);
+        const last = this.path[this.path.length - 1];
 
         // Build string from buffer
         // Limit loop to actual grid dimensions to avoid trailing empty lines
@@ -103,8 +91,8 @@ export class PatternPrompt extends Prompt<number[], PatternOptions> {
                     const c = x / this.nodeSpacingX;
                     const idx = this.getIndex(r, c);
 
-                    const isSelected = this.path.includes(idx);
-                    const isLast = this.path.length > 0 && this.path[this.path.length - 1] === idx;
+                    const isSelected = selected.has(idx);
+                    const isLast = last === idx;
                     const isCursor = this.cursor.r === r && this.cursor.c === c;
 
                     let styledChar = this.nodeChar;
@@ -119,7 +107,7 @@ export class PatternPrompt extends Prompt<number[], PatternOptions> {
                     output += styledChar;
                 } else {
                     // It's a line or space
-                    if (char !== ' ' && char !== '○' && char !== '●') {
+                    if (char !== ' ') {
                         output += theme.main + char + ANSI.RESET;
                     } else {
                         output += ' ';
