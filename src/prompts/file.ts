@@ -30,36 +30,24 @@ export class FilePrompt extends Prompt<string, FileOptions> {
             // Determine the directory to scan and the partial file name
             const isDirQuery = this.input.endsWith('/') || this.input.endsWith('\\');
             const dir = isDirQuery ? this.input : path.dirname(this.input) || '.';
-            const partial = isDirQuery ? '' : path.basename(this.input);
+            const partial = isDirQuery ? '' : path.basename(this.input).toLowerCase();
 
             if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
-                const files = fs.readdirSync(dir);
-                this.suggestions = files
-                    .filter((f) => f.toLowerCase().startsWith(partial.toLowerCase()))
-                    .filter((f) => {
-                        const fullPath = path.join(dir, f);
-                        try {
-                            const stats = fs.statSync(fullPath);
-                            const isDir = stats.isDirectory();
-                            if (this.options.onlyDirectories && !isDir) return false;
-                            if (this.options.extensions && !isDir) {
-                                return this.options.extensions.some((ext) => f.endsWith(ext));
-                            }
-                            return true;
-                        } catch (_e) {
-                            return false;
+                const suggestions: string[] = [];
+                for (const file of fs.readdirSync(dir)) {
+                    if (!file.toLowerCase().startsWith(partial)) continue;
+                    try {
+                        if (fs.statSync(path.join(dir, file)).isDirectory()) {
+                            suggestions.push(file + path.sep);
+                        } else if (!this.options.onlyDirectories) {
+                            const { extensions } = this.options;
+                            if (!extensions || extensions.some((ext) => file.endsWith(ext))) suggestions.push(file);
                         }
-                    })
-                    .map((f) => {
-                        const fullPath = path.join(dir, f);
-                        try {
-                            // Append separator if the file is a directory
-                            if (fs.statSync(fullPath).isDirectory()) return f + path.sep;
-                        } catch (_e) {
-                            /* ignore */
-                        }
-                        return f;
-                    });
+                    } catch (_e) {
+                        // Skip entries that disappeared or cannot be read.
+                    }
+                }
+                this.suggestions = suggestions;
             } else {
                 this.suggestions = [];
             }
