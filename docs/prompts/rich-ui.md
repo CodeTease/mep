@@ -139,7 +139,7 @@ const code = await MepCLI.pattern({
 
 ## Dial
 
-The `dial` prompt simulates a rotary dial for selecting values.
+The `dial` prompt simulates a rotary dial for selecting values. Displayed and submitted values are rounded to the decimal precision used by `min`, `max`, `step`, and `initial`.
 
 ```typescript
 const frequency = await MepCLI.dial({

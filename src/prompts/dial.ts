@@ -3,20 +3,51 @@ import { Prompt } from '../base';
 import { theme } from '../theme';
 import type { DialOptions, MouseEvent } from '../types';
 
+const MAX_DECIMALS = 12;
+
+function decimalPlaces(value: number): number {
+    if (!Number.isFinite(value)) return 0;
+    const [mantissa, exponent] = value.toString().toLowerCase().split('e');
+    const fraction = mantissa.includes('.') ? mantissa.split('.')[1].length : 0;
+    return Math.max(0, fraction - (exponent ? Number(exponent) : 0));
+}
+
 export class DialPrompt extends Prompt<number, DialOptions> {
     private currentValue: number;
+    private readonly precision: number;
+    private readonly factor: number;
 
     constructor(options: DialOptions) {
         super(options);
-        this.currentValue = options.initial !== undefined ? options.initial : options.min;
+        const initial = options.initial !== undefined ? options.initial : options.min;
+        const step = options.step || 1;
+        this.precision = Math.min(
+            MAX_DECIMALS,
+            Math.max(
+                decimalPlaces(options.min),
+                decimalPlaces(options.max),
+                decimalPlaces(step),
+                decimalPlaces(initial),
+            ),
+        );
+        this.factor = 10 ** this.precision;
+        this.currentValue = this.round(initial);
         // Clamp initial
-        if (this.currentValue < this.options.min) this.currentValue = this.options.min;
-        if (this.currentValue > this.options.max) this.currentValue = this.options.max;
+        if (this.currentValue < this.options.min) this.currentValue = this.round(this.options.min);
+        if (this.currentValue > this.options.max) this.currentValue = this.round(this.options.max);
+    }
+
+    private round(value: number): number {
+        if (!Number.isFinite(value)) return value;
+        const scaled = value * this.factor;
+        if (!Number.isFinite(scaled)) return value;
+        const rounded = Math.round(scaled) / this.factor;
+        return rounded === 0 ? 0 : rounded;
     }
 
     protected render(_firstRender: boolean) {
         // Round value for display if necessary
-        const displayValue = Math.round(this.currentValue * 100) / 100;
+        const displayValue = this.round(this.currentValue);
         let output = `${theme.title}${this.options.message}${ANSI.RESET} ${theme.main}${displayValue}${ANSI.RESET}\n`;
 
         const radius = this.options.radius || 5;
@@ -108,9 +139,9 @@ export class DialPrompt extends Prompt<number, DialOptions> {
     }
 
     private updateValue(val: number) {
-        val = Math.round(val * 100) / 100;
         if (val < this.options.min) val = this.options.min;
         if (val > this.options.max) val = this.options.max;
+        val = this.round(val);
 
         if (this.currentValue !== val) {
             this.currentValue = val;
