@@ -25,8 +25,13 @@ export class RegionPrompt extends Prompt<string, RegionOptions> {
         const height = lines.length;
         const width = Math.max(...lines.map((l) => l.length));
 
-        // Overlay regions
-        // We will build the output line by line.
+        const regionsByRow = new Map<number, MapRegion[]>();
+        for (const region of this.options.regions) {
+            const row = Math.round(region.y);
+            const entries = regionsByRow.get(row);
+            if (entries) entries.push(region);
+            else regionsByRow.set(row, [region]);
+        }
 
         for (let y = 0; y < height; y++) {
             let line = lines[y] || '';
@@ -34,7 +39,7 @@ export class RegionPrompt extends Prompt<string, RegionOptions> {
             if (line.length < width) line += ' '.repeat(width - line.length);
 
             // Check for regions on this line
-            const regionsOnLine = this.options.regions.filter((r) => Math.round(r.y) === y);
+            const regionsOnLine = regionsByRow.get(y) ?? [];
 
             // Reconstruct line with overlays
             // This is naive string replacement; might break if overlaps
@@ -58,9 +63,8 @@ export class RegionPrompt extends Prompt<string, RegionOptions> {
             let renderedLine = '';
             for (let x = 0; x < lineBuffer.length; x++) {
                 // Check if this x,y belongs to a region
-                const activeRegion = this.options.regions.find(
-                    (r) =>
-                        Math.round(r.y) === y && x >= Math.round(r.x) && x < Math.round(r.x) + (r.label || '•').length,
+                const activeRegion = regionsOnLine.find(
+                    (r) => x >= Math.round(r.x) && x < Math.round(r.x) + (r.label || '•').length,
                 );
 
                 if (activeRegion) {
