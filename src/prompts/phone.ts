@@ -410,6 +410,12 @@ export class PhonePrompt extends Prompt<string, PhoneOptions> {
             }
         }
 
+        if (!this.options.validate && this.rawNumber.length === 0) {
+            this.errorMsg = 'Please enter a phone number';
+            this.render(false);
+            return;
+        }
+
         // Validation callback (supports both synchronous and asynchronous validators)
         const e164 = `+${this.dialCode}${this.rawNumber}`;
         if (this.options.validate) {
