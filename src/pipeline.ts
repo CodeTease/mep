@@ -199,183 +199,170 @@ export class Pipeline<Ctx extends Record<string, any> = Record<string, any>> {
             await this.options.onPipelineStart({ ...context });
         }
 
-        try {
-            for (let i = 0; i < this.steps.length; i++) {
-                if (this.options.signal?.aborted) {
-                    throw new PipelineAbortError();
+        for (let i = 0; i < this.steps.length; i++) {
+            if (this.options.signal?.aborted) {
+                throw new PipelineAbortError();
+            }
+
+            const step = this.steps[i];
+            const meta: StepMetadata = {
+                index: i,
+                name: step.name as string | undefined,
+                type: step.name ? 'named' : 'anonymous',
+            };
+
+            if (step.condition && !step.condition(context)) {
+                continue;
+            }
+
+            if (this.options.onStepStart) {
+                await this.options.onStepStart(meta, { ...context });
+            }
+
+            try {
+                let result: any;
+                if (step.timeout && step.timeout > 0) {
+                    let timer: ReturnType<typeof setTimeout> | undefined;
+                    const timeoutPromise = new Promise<never>((_, reject) => {
+                        timer = setTimeout(() => {
+                            reject(new PipelineTimeoutError(`Step timed out after ${step.timeout}ms`, meta, context));
+                        }, step.timeout);
+                    });
+                    try {
+                        result = await Promise.race([step.action(context, tasks), timeoutPromise]);
+                    } finally {
+                        // Clear the timer so it cannot keep the event loop alive after
+                        // the step settles (or throws) before the timeout elapses.
+                        if (timer !== undefined) {
+                            clearTimeout(timer);
+                        }
+                    }
+                } else {
+                    result = await step.action(context, tasks);
                 }
 
-                const step = this.steps[i];
-                const meta: StepMetadata = {
-                    index: i,
-                    name: step.name as string | undefined,
-                    type: step.name ? 'named' : 'anonymous',
-                };
-
-                if (step.condition && !step.condition(context)) {
-                    continue;
+                if (result === PipelineExit) {
+                    break;
                 }
 
-                if (this.options.onStepStart) {
-                    await this.options.onStepStart(meta, { ...context });
-                }
+                if (!step.name) {
+                    // Anonymous action
+                    if (result && typeof result === 'object' && !Array.isArray(result)) {
+                        Object.assign(context, result);
+                    }
+                } else {
+                    // Named action
+                    if (step.transform) {
+                        result = await step.transform(result, { ...context });
+                    }
 
-                try {
-                    let result: any;
-                    if (step.timeout && step.timeout > 0) {
-                        let timer: ReturnType<typeof setTimeout> | undefined;
-                        const timeoutPromise = new Promise<never>((_, reject) => {
-                            timer = setTimeout(() => {
-                                reject(
-                                    new PipelineTimeoutError(`Step timed out after ${step.timeout}ms`, meta, context),
+                    if (step.validate) {
+                        const validator = step.validate;
+                        if (typeof validator === 'function') {
+                            const valid = await validator(result);
+                            if (valid === false) {
+                                throw new PipelineValidationError(
+                                    `Validation failed for step at index ${i} (${String(step.name)})`,
+                                    meta,
+                                    context,
                                 );
-                            }, step.timeout);
-                        });
-                        try {
-                            result = await Promise.race([step.action(context, tasks), timeoutPromise]);
-                        } finally {
-                            // Clear the timer so it cannot keep the event loop alive after
-                            // the step settles (or throws) before the timeout elapses.
-                            if (timer !== undefined) {
-                                clearTimeout(timer);
                             }
-                        }
-                    } else {
-                        result = await step.action(context, tasks);
-                    }
-
-                    if (result === PipelineExit) {
-                        break;
-                    }
-
-                    if (!step.name) {
-                        // Anonymous action
-                        if (result && typeof result === 'object' && !Array.isArray(result)) {
-                            Object.assign(context, result);
-                        }
-                    } else {
-                        // Named action
-                        if (step.transform) {
-                            result = await step.transform(result, { ...context });
-                        }
-
-                        if (step.validate) {
-                            const validator = step.validate;
-                            if (typeof validator === 'function') {
-                                const valid = await validator(result);
-                                if (valid === false) {
+                            if (typeof valid === 'string') {
+                                throw new PipelineValidationError(valid, meta, context);
+                            }
+                        } else if (typeof validator === 'object') {
+                            if (typeof validator.safeParse === 'function') {
+                                const res = validator.safeParse(result);
+                                if (!res.success) {
+                                    const errorMsg =
+                                        res.error?.message || res.issues?.[0]?.message || 'Schema validation failed';
+                                    throw new PipelineValidationError(`Validation failed: ${errorMsg}`, meta, context);
+                                }
+                                result = res.data !== undefined ? res.data : result;
+                            } else if (typeof validator.parse === 'function') {
+                                try {
+                                    const parsed = validator.parse(result);
+                                    result = parsed !== undefined ? parsed : result;
+                                } catch (err: any) {
                                     throw new PipelineValidationError(
-                                        `Validation failed for step at index ${i} (${String(step.name)})`,
+                                        `Validation failed: ${err.message || 'Schema parsing error'}`,
                                         meta,
                                         context,
                                     );
                                 }
-                                if (typeof valid === 'string') {
-                                    throw new PipelineValidationError(valid, meta, context);
-                                }
-                            } else if (typeof validator === 'object') {
-                                if (typeof validator.safeParse === 'function') {
-                                    const res = validator.safeParse(result);
-                                    if (!res.success) {
-                                        const errorMsg =
-                                            res.error?.message ||
-                                            res.issues?.[0]?.message ||
-                                            'Schema validation failed';
-                                        throw new PipelineValidationError(
-                                            `Validation failed: ${errorMsg}`,
-                                            meta,
-                                            context,
-                                        );
-                                    }
-                                    result = res.data !== undefined ? res.data : result;
-                                } else if (typeof validator.parse === 'function') {
-                                    try {
-                                        const parsed = validator.parse(result);
-                                        result = parsed !== undefined ? parsed : result;
-                                    } catch (err: any) {
-                                        throw new PipelineValidationError(
-                                            `Validation failed: ${err.message || 'Schema parsing error'}`,
-                                            meta,
-                                            context,
-                                        );
-                                    }
-                                }
                             }
                         }
-
-                        context[step.name] = result;
                     }
 
-                    if (this.options.onStepComplete) {
-                        await this.options.onStepComplete(meta, { ...context });
-                    }
-                } catch (err) {
-                    let handled = false;
+                    context[step.name] = result;
+                }
 
-                    if (step.onError) {
-                        await step.onError(err, { ...context });
-                    }
+                if (this.options.onStepComplete) {
+                    await this.options.onStepComplete(meta, { ...context });
+                }
+            } catch (err) {
+                let handled = false;
 
-                    if ('fallback' in step) {
-                        const fallbackValue =
-                            typeof step.fallback === 'function'
-                                ? await step.fallback(err, { ...context })
-                                : step.fallback;
-                        if (step.name) {
-                            context[step.name] = fallbackValue;
-                        }
-                        handled = true;
-                    } else if (step.optional) {
-                        if (step.name) {
-                            context[step.name] = undefined as any;
-                        }
-                        handled = true;
-                    }
+                if (step.onError) {
+                    await step.onError(err, { ...context });
+                }
 
-                    if (!handled) {
-                        if (this.options.onError) {
-                            await this.options.onError(err, meta, { ...context });
-                        }
-                        throw err;
+                if ('fallback' in step) {
+                    const fallbackValue =
+                        typeof step.fallback === 'function' ? await step.fallback(err, { ...context }) : step.fallback;
+                    if (step.name) {
+                        context[step.name] = fallbackValue;
+                    }
+                    handled = true;
+                } else if (step.optional) {
+                    if (step.name) {
+                        context[step.name] = undefined as any;
+                    }
+                    handled = true;
+                }
+
+                if (!handled) {
+                    if (this.options.onError) {
+                        await this.options.onError(err, meta, { ...context });
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        if (this.options.validate) {
+            const validator = this.options.validate;
+            if (typeof validator === 'function') {
+                const valid = await validator(context);
+                if (valid === false) {
+                    throw new PipelineValidationError(`Final validation failed`);
+                }
+                if (typeof valid === 'string') {
+                    throw new PipelineValidationError(valid);
+                }
+            } else if (typeof validator === 'object') {
+                if (typeof validator.safeParse === 'function') {
+                    const res = validator.safeParse(context);
+                    if (!res.success) {
+                        const errorMsg = res.error?.message || res.issues?.[0]?.message || 'Schema validation failed';
+                        throw new PipelineValidationError(`Final validation failed: ${errorMsg}`);
+                    }
+                    Object.assign(context, res.data !== undefined ? res.data : context);
+                } else if (typeof validator.parse === 'function') {
+                    try {
+                        const parsed = validator.parse(context);
+                        Object.assign(context, parsed !== undefined ? parsed : context);
+                    } catch (err: any) {
+                        throw new PipelineValidationError(
+                            `Final validation failed: ${err.message || 'Schema parsing error'}`,
+                        );
                     }
                 }
             }
+        }
 
-            if (this.options.validate) {
-                const validator = this.options.validate;
-                if (typeof validator === 'function') {
-                    const valid = await validator(context);
-                    if (valid === false) {
-                        throw new PipelineValidationError(`Final validation failed`);
-                    }
-                    if (typeof valid === 'string') {
-                        throw new PipelineValidationError(valid);
-                    }
-                } else if (typeof validator === 'object') {
-                    if (typeof validator.safeParse === 'function') {
-                        const res = validator.safeParse(context);
-                        if (!res.success) {
-                            const errorMsg =
-                                res.error?.message || res.issues?.[0]?.message || 'Schema validation failed';
-                            throw new PipelineValidationError(`Final validation failed: ${errorMsg}`);
-                        }
-                        Object.assign(context, res.data !== undefined ? res.data : context);
-                    } else if (typeof validator.parse === 'function') {
-                        try {
-                            const parsed = validator.parse(context);
-                            Object.assign(context, parsed !== undefined ? parsed : context);
-                        } catch (err: any) {
-                            throw new PipelineValidationError(
-                                `Final validation failed: ${err.message || 'Schema parsing error'}`,
-                            );
-                        }
-                    }
-                }
-            }
-        } finally {
-            if (this.options.onPipelineComplete) {
-                await this.options.onPipelineComplete({ ...context });
-            }
+        if (this.options.onPipelineComplete) {
+            await this.options.onPipelineComplete({ ...context });
         }
 
         return context;

@@ -449,7 +449,7 @@ describe("Pipeline", () => {
       expect(completeMock).toHaveBeenCalledTimes(1);
     });
 
-    it("should trigger onPipelineComplete even if pipeline throws", async () => {
+    it("should not trigger onPipelineComplete if pipeline throws", async () => {
       const completeMock = jest.fn();
       const p = new Pipeline<{ a: number }>({
         onPipelineComplete: completeMock,
@@ -460,7 +460,38 @@ describe("Pipeline", () => {
       });
       await expect(p.run()).rejects.toThrow("fail");
 
-      expect(completeMock).toHaveBeenCalledTimes(1);
+      expect(completeMock).not.toHaveBeenCalled();
+    });
+
+    it("should preserve the original pipeline error if onPipelineComplete throws", async () => {
+      const completeMock = jest.fn(async () => {
+        throw new Error("hook failure");
+      });
+      const p = new Pipeline<{ a: number }>({
+        onPipelineComplete: completeMock,
+      });
+
+      p.step("a", async () => {
+        throw new Error("original failure");
+      });
+      await expect(p.run()).rejects.toThrow("original failure");
+
+      expect(completeMock).not.toHaveBeenCalled();
+    });
+
+    it("should not trigger onPipelineComplete if pipeline is aborted", async () => {
+      const controller = new AbortController();
+      const completeMock = jest.fn();
+      const p = new Pipeline<{ a: number }>({
+        onPipelineComplete: completeMock,
+        signal: controller.signal,
+      });
+
+      controller.abort();
+      p.step("a", async () => 1);
+      await expect(p.run()).rejects.toThrow("Pipeline aborted");
+
+      expect(completeMock).not.toHaveBeenCalled();
     });
   });
 

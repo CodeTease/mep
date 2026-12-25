@@ -188,6 +188,8 @@ const options = {
 const pipeline = new Pipeline(options);
 ```
 
+`onPipelineComplete` runs only after the pipeline finishes successfully; failed or aborted pipelines reject with their original error.
+
 ## TaskRunner Integration
 
 The Pipeline can inject a `TaskRunner` inside all of its steps if passed directly to `.run()`:
