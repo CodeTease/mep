@@ -92,11 +92,6 @@ export abstract class Prompt<T, O> {
                 this.print(ANSI.SET_ANY_EVENT_MOUSE + ANSI.SET_SGR_EXT_MODE_MOUSE);
             }
 
-            this.print(ANSI.HIDE_CURSOR);
-
-            // Initial render
-            this.render(true);
-
             this._onKeyHandler = (char: string, buffer: Buffer) => {
                 if (char === '\u0003') {
                     // Ctrl+C
@@ -120,6 +115,16 @@ export abstract class Prompt<T, O> {
 
             this.stdin.on('data', this._onDataHandler);
             this._inputAttached = true;
+
+            this.print(ANSI.HIDE_CURSOR);
+
+            // Initial render
+            try {
+                this.render(true);
+            } catch (error) {
+                this.cleanup();
+                throw error;
+            }
         });
     }
 

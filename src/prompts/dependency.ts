@@ -49,6 +49,9 @@ export class DependencyPrompt<V> extends Prompt<V[], DependencyOptions<V>> {
             const current = queue.shift()!;
             if (visited.has(current.idx)) continue;
 
+            const currentItem = choices[current.idx];
+            if (!currentItem) continue;
+
             // Apply state
             // Only if it changes state
             if (this.checkedState[current.idx] !== current.val) {
@@ -58,9 +61,6 @@ export class DependencyPrompt<V> extends Prompt<V[], DependencyOptions<V>> {
                 }
             }
             visited.add(current.idx);
-
-            const currentItem = choices[current.idx];
-            if (!currentItem) continue;
 
             if (current.val) {
                 // Turning ON
