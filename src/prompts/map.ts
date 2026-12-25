@@ -219,14 +219,20 @@ export class MapPrompt extends Prompt<Record<string, string>, MapOptions> {
         // Submit
         if (char === '\r' || char === '\n') {
             // Validate duplicates
-            const keys = this.items.map((i) => i.key);
-            const duplicates = keys.filter((item, index) => keys.indexOf(item) !== index && item !== '');
+            const seen = new Set<string>();
+            const duplicates: string[] = [];
+            for (const { key } of this.items) {
+                if (key !== '' && seen.has(key)) {
+                    duplicates.push(key);
+                }
+                seen.add(key);
+            }
             if (duplicates.length > 0) {
                 this.errorMsg = `Duplicate keys found: ${duplicates.join(', ')}`;
                 this.render(false);
                 return;
             }
-            if (keys.some((k) => k === '')) {
+            if (seen.has('')) {
                 this.errorMsg = 'Keys cannot be empty';
                 this.render(false);
                 return;
