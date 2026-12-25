@@ -5,14 +5,24 @@ import type { QuizTextOptions } from '../types';
 import { TextPrompt } from './text';
 
 export class QuizTextPrompt extends TextPrompt<QuizTextOptions> {
-    private status: 'pending' | 'revealed' = 'pending';
+    private status: 'pending' | 'verifying' | 'revealed' = 'pending';
     private isCorrect: boolean = false;
+    private closed: boolean = false;
 
     constructor(options: QuizTextOptions) {
         super(options);
     }
 
+    protected cleanup() {
+        this.closed = true;
+        super.cleanup();
+    }
+
     protected handleInput(char: string) {
+        if (this.status === 'verifying') {
+            return;
+        }
+
         if (this.status === 'revealed') {
             if (char === '\r' || char === '\n') {
                 this.submit(this.value);
@@ -24,18 +34,21 @@ export class QuizTextPrompt extends TextPrompt<QuizTextOptions> {
     }
 
     protected submit(value: string) {
+        if (this.status === 'verifying') {
+            return;
+        }
+
         if (this.status === 'pending') {
-            // We caught the submission from TextPrompt logic.
-            // Now verify correctness.
+            this.status = 'verifying';
+            this.value = value;
 
             this.checkCorrectness(value).then((correct) => {
+                if (this.closed) return;
                 this.isCorrect = correct;
                 this.status = 'revealed';
                 this.render(false);
             });
         } else {
-            // If revealed (or anything else), we proceed to final submission.
-            // This calls Prompt.submit
             super.submit(value);
         }
     }
@@ -55,7 +68,7 @@ export class QuizTextPrompt extends TextPrompt<QuizTextOptions> {
     }
 
     protected render(firstRender: boolean) {
-        if (this.status === 'pending') {
+        if (this.status !== 'revealed') {
             super.render(firstRender);
             return;
         }
