@@ -142,9 +142,11 @@ export class CurlPrompt extends Prompt<CurlResult, CurlOptions> {
 
         // URL
         const urlStr = this.url;
-        const displayUrl = urlStr || 'http://localhost...';
-
-        cmd += `${continuation}${strategy.escape(displayUrl)}`;
+        if (urlStr) {
+            cmd += `${continuation}${strategy.escape(urlStr)}`;
+        } else if (multiline) {
+            cmd += `${continuation}${strategy.escape('http://localhost...')}`;
+        }
 
         return cmd;
     }
