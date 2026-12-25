@@ -108,6 +108,7 @@ export class DialPrompt extends Prompt<number, DialOptions> {
     }
 
     private updateValue(val: number) {
+        val = Math.round(val * 100) / 100;
         if (val < this.options.min) val = this.options.min;
         if (val > this.options.max) val = this.options.max;
 
