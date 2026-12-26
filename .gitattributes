@@ -1,0 +1,20 @@
+# Normalize text files to LF in the repository and in working trees so diffs
+# stay consistent across Windows, macOS, and Linux.
+* text=auto eol=lf
+
+# TypeScript, documentation, and configuration files are text.
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+
+# Binary media assets must never be line-ending normalized or merged as text.
+*.gif binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
