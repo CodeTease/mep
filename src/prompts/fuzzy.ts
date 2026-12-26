@@ -15,6 +15,12 @@ export class FuzzySelectPrompt<V> extends SelectPrompt<V, FuzzySelectOptions<V>>
     }
 
     protected getFilteredChoices() {
+        if (!this.searchBuffer) {
+            // The buffer can only become empty without a search here when Enter clears a
+            // no-match filter, so drop any debounced search that would still reset the selection.
+            clearTimeout(this.debounceTimer);
+            return this.options.choices;
+        }
         // Safety check: this.filteredResults might be undefined if called from super() constructor
         return this.filteredResults || this.options.choices;
     }

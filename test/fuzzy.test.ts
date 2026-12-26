@@ -85,6 +85,49 @@ describe("FuzzySelectPrompt", () => {
 
     await expect(promise).resolves.toBe(1);
   });
+
+  it("clears a no-match filter and restores the full list on Enter", async () => {
+    const prompt = new FuzzySelectPrompt({
+      message: "Fuzzy",
+      choices: [
+        { title: "apple", value: "apple" },
+        { title: "banana", value: "banana" },
+      ],
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("z"); // No matches.
+    await delay(10);
+    sendKey("\r"); // Clears the filter.
+    await delay(10);
+    sendKey("\u001b[B"); // Move to the second choice in the restored list.
+    await delay(10);
+    sendKey("\r");
+
+    await expect(promise).resolves.toBe("banana");
+  });
+
+  it("keeps the moved selection when Enter cancels a pending search", async () => {
+    const prompt = new FuzzySelectPrompt({
+      message: "Fuzzy",
+      choices: makeLargeChoices(),
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("z"); // No matches; schedules a debounced search.
+    await delay(DEBOUNCE_WAIT); // The filter now shows no results.
+    sendKey("q"); // Schedules another debounced search.
+    sendKey("\r"); // Clears the filter while that search is still pending.
+    sendKey("\u001b[B"); // Move to the second choice in the restored list.
+    await delay(DEBOUNCE_WAIT); // A stale debounced search would reset the selection here.
+    sendKey("\r");
+
+    await expect(promise).resolves.toBe(1);
+  });
 });
 
 describe("FuzzyMultiColumnPrompt", () => {
