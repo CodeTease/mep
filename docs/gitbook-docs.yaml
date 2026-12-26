@@ -1,0 +1,30 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+site:
+  title: Mep Documentation
+  structure:
+    - type: space
+      key: space-getting-started
+      title: Getting Started
+      path: getting-started
+      default: true
+      content:
+        directory: ./getting-started
+    - type: space
+      key: space-features
+      title: Features
+      path: features
+      content:
+        directory: ./features
+    - type: space
+      key: space-guides
+      title: Guides
+      path: guides
+      content:
+        directory: ./guides
+    - type: space
+      key: space-prompts
+      title: Prompts
+      path: prompts
+      content:
+        directory: ./prompts
