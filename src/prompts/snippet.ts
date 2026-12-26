@@ -2,6 +2,7 @@ import { ANSI } from '../ansi';
 import { Prompt } from '../base';
 import { theme } from '../theme';
 import type { MouseEvent, SnippetOptions } from '../types';
+import { stringWidth } from '../utils';
 
 interface Token {
     type: 'static' | 'variable';
@@ -72,8 +73,9 @@ export class SnippetPrompt extends Prompt<string, SnippetOptions> {
 
         // Build the string
         let output = '';
-        let cursorVisualIndex = 0;
-        let currentVisualIndex = 0;
+        // Plain (unstyled) text of the snippet, used to locate the caret.
+        let visibleText = '';
+        let cursorTextIndex = 0;
 
         // Prefix/Message
         const prefix = `${theme.success}? ${ANSI.BOLD}${theme.title}${this.options.message || 'Fill snippet'}${ANSI.RESET}\n`;
@@ -84,7 +86,7 @@ export class SnippetPrompt extends Prompt<string, SnippetOptions> {
         this.tokens.forEach((token, index) => {
             if (token.type === 'static') {
                 snippetLine += `${theme.muted}${token.value}${ANSI.RESET}`;
-                currentVisualIndex += token.value.length; // assuming simple ascii/static length
+                visibleText += token.value;
             } else {
                 const isFocused = this.variableTokens[this.activeVarIndex] === index;
                 const val = this.values[token.value] || '';
@@ -94,14 +96,14 @@ export class SnippetPrompt extends Prompt<string, SnippetOptions> {
                 let styledVal = displayVal;
                 if (isFocused) {
                     styledVal = `${ANSI.UNDERLINE}${theme.main}${displayVal}${ANSI.RESET}`;
-                    // Calculate cursor position
-                    cursorVisualIndex = currentVisualIndex + this.cursor;
+                    // Remember where the caret sits inside the plain snippet text.
+                    cursorTextIndex = visibleText.length + Math.min(this.cursor, displayVal.length);
                 } else {
                     styledVal = `${theme.main}${displayVal}${ANSI.RESET}`;
                 }
 
                 snippetLine += styledVal;
-                currentVisualIndex += displayVal.length;
+                visibleText += displayVal;
             }
         });
 
@@ -118,22 +120,24 @@ export class SnippetPrompt extends Prompt<string, SnippetOptions> {
         // Position Cursor
         this.print(ANSI.SHOW_CURSOR);
 
-        // We need to move to correct line and column
-        // Lines:
+        // We need to move to correct line and column.
+        // The frame ends with the hint line, so the caret position is
+        // resolved relative to the bottom of the frame.
+        //
+        // Frame (top to bottom):
         // 1. Message
-        // 2. Snippet (cursor here)
-        // 3. Error (optional)
-        // 4. Hint
+        // 2..n. Snippet rows (one row per newline in the rendered snippet)
+        // n+1. Error (optional)
+        // last. Hint
 
-        // snippetLine is at index 1 (0-based) if Message has no newlines.
-        // Prefix ends with \n. So snippetLine is on 2nd line.
+        const textBeforeCursor = visibleText.slice(0, cursorTextIndex);
+        const cursorRow = textBeforeCursor.split('\n').length - 1;
+        const cursorColumn = stringWidth(textBeforeCursor.slice(textBeforeCursor.lastIndexOf('\n') + 1));
+        const snippetRows = visibleText.split('\n').length;
 
-        // Calculate which row relative to bottom the snippet line is.
-        // If error: 4 lines total. Snippet is line 1 (2nd). Lines up = 2.
-        // If no error: 3 lines total. Snippet is line 1. Lines up = 1.
-
-        let linesUp = 1;
-        if (this.errorMsg) linesUp++;
+        // Rows below the caret inside the snippet, plus the error row (optional)
+        // and the hint row that ends the frame.
+        const linesUp = snippetRows - 1 - cursorRow + 1 + (this.errorMsg ? 1 : 0);
 
         if (linesUp > 0) {
             this.print(`\x1b[${linesUp}A`);
@@ -141,8 +145,8 @@ export class SnippetPrompt extends Prompt<string, SnippetOptions> {
         }
 
         this.print(ANSI.CURSOR_LEFT);
-        if (cursorVisualIndex > 0) {
-            this.print(`\x1b[${cursorVisualIndex}C`);
+        if (cursorColumn > 0) {
+            this.print(`\x1b[${cursorColumn}C`);
         }
     }
 

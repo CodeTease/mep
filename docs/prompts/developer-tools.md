@@ -113,7 +113,8 @@ const component = await MepCLI.snippet({
 
 Placeholders use the `${name}` syntax. Use `Tab`/`Shift+Tab` (or the mouse wheel) to move between
 placeholders. A template without placeholders is read-only: edit keys are ignored and `Enter`
-submits the template unchanged.
+submits the template unchanged. Templates may span multiple lines; the caret stays next to the
+focused placeholder on its own line.
 
 ## Color
 
