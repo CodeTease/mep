@@ -114,6 +114,12 @@ function canReportSet(target: object, key: PropertyKey, value: unknown): boolean
 
 /**
  * Whether a dropped `delete` can still be reported as successful.
+ *
+ * A raw object lets you delete a configurable property from a non-extensible
+ * object, but a Proxy trap may not report that as successful: the `[[Delete]]`
+ * invariants reject it for an existing property on a non-extensible target, so
+ * claiming success there would make the engine throw instead of dropping the
+ * write.
  */
 function canReportDelete(target: object, key: PropertyKey): boolean {
     const descriptor = Reflect.getOwnPropertyDescriptor(target, key);
@@ -123,7 +129,9 @@ function canReportDelete(target: object, key: PropertyKey): boolean {
         return true;
     }
 
-    // Removing a property requires it to be configurable and the target extensible.
+    // Configurability and extensibility are two separate `[[Delete]]` invariants:
+    // an existing property can only be reported as removed when it is
+    // configurable and the target is extensible.
     return descriptor.configurable === true && Reflect.isExtensible(target);
 }
 

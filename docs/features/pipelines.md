@@ -145,6 +145,8 @@ The guard covers every mutating operation on the context itself: assignment, `Ob
 
 A dropped write is reported as successful whenever JavaScript's Proxy invariants allow it, so a detached action is not disturbed by engine-level `TypeError`s. If the context was frozen, sealed, or given non-configurable properties, success cannot be claimed, and the operation fails exactly as it would on the raw object: `false` from the `Reflect.*` forms, and a `TypeError` for `Object.defineProperty`, `Object.setPrototypeOf`, `Object.preventExtensions`, and for strict-mode assignment and `delete`.
 
+One case is stricter than a raw object: a dropped `delete` of an existing property on a non-extensible context reports failure even when the property is configurable. A raw object allows that delete, but a Proxy trap may not report it as successful, so the guard returns `false` instead of letting the engine throw.
+
 ```typescript
 pipeline.step('a', async (ctx) => {
   Object.defineProperty(ctx, 'locked', { value: 1, writable: false, configurable: false });

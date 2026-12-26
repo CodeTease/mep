@@ -589,6 +589,9 @@ describe("Pipeline", () => {
       // new key can still be reported as successful.
       expect(results.setNew).toBe(true);
       expect(results.defineNew).toBe(false);
+      // `existing` is configurable, and a raw object would allow deleting it
+      // from a non-extensible object, but the `[[Delete]]` invariants forbid a
+      // trap from reporting that as successful.
       expect(results.deleteExisting).toBe(false);
       expect(results.setPrototypeOf).toBe(false);
       expect(results.preventExtensions).toBe(true);
@@ -597,6 +600,41 @@ describe("Pipeline", () => {
       expect(context.late).toBeUndefined();
       expect(Object.isExtensible(context)).toBe(false);
       expect(Object.getPrototypeOf(context)).toBe(Object.prototype);
+    });
+
+    it("should report a dropped delete of a configurable property on a non-extensible context as failed", async () => {
+      type Ctx = { existing: number };
+      const results: { deleted?: boolean; errors: unknown[] } = { errors: [] };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        async (ctx) => {
+          Object.preventExtensions(ctx);
+
+          void (async () => {
+            await delay(60);
+            try {
+              results.deleted = Reflect.deleteProperty(ctx, "existing");
+            } catch (err) {
+              results.errors.push(err);
+            }
+          })();
+
+          return undefined;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run({ existing: 1 });
+      await delay(120);
+
+      // Reporting success would break a `[[Delete]]` invariant ("a property
+      // cannot be reported as deleted if it exists as an own property of the
+      // target and the target is non-extensible") and make the engine throw.
+      expect(results.errors).toEqual([]);
+      expect(results.deleted).toBe(false);
+      expect(Object.getOwnPropertyDescriptor(context, "existing")?.configurable).toBe(true);
+      expect(Object.isExtensible(context)).toBe(false);
+      expect(context.existing).toBe(1);
     });
 
     it("should keep prototype and extensibility changes made before a timed step settles", async () => {
