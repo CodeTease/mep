@@ -126,7 +126,7 @@ You can pass a configuration object to any step to enable advanced capabilities:
 
 `timeout` races the step's action against a timer. When the timer wins, the step fails with a `PipelineTimeoutError` (which `fallback`, `optional` and `onError` can handle), but the action itself is **not** cancelled and keeps running in the background.
 
-To keep the returned context stable, a timed step receives a guarded view of the context. Once the step has settled (it completed, threw, or timed out), further writes through that context are silently ignored, so a slow action can no longer overwrite a `fallback` value or the result of a later step:
+To keep the returned context stable, a timed step receives a guarded view of the context. Once the step has settled (it completed, threw, or timed out), further writes through that context are dropped, so a slow action can no longer overwrite a `fallback` value or the result of a later step:
 
 ```typescript
 const pipeline = new Pipeline<{ a: string }>().step(
@@ -141,7 +141,19 @@ const pipeline = new Pipeline<{ a: string }>().step(
 const context = await pipeline.run(); // { a: 'fallback-value' }
 ```
 
-The guard is shallow. It covers writes made through the context itself (assignment, `Object.assign`, `Object.defineProperty`, `delete`), but objects reached through the context are still shared by reference, so an action that keeps mutating a nested object after the timeout still affects it. Cancel the underlying work yourself (for example with an `AbortController`) when a step can outlive its timeout.
+The guard covers every mutating operation on the context itself: assignment, `Object.assign`, `Object.defineProperty`, `delete`, `Object.setPrototypeOf` and `Object.preventExtensions` (so a late `Object.freeze(ctx)` cannot lock the returned context either). Reads keep seeing the live context. Changes made before the step settles apply as usual.
+
+A dropped write is reported as successful whenever JavaScript's Proxy invariants allow it, so a detached action is not disturbed by engine-level `TypeError`s. If the context was frozen, sealed, or given non-configurable properties, success cannot be claimed, and the operation fails exactly as it would on the raw object: `false` from the `Reflect.*` forms, and a `TypeError` for `Object.defineProperty`, `Object.setPrototypeOf`, `Object.preventExtensions`, and for strict-mode assignment and `delete`.
+
+```typescript
+pipeline.step('a', async (ctx) => {
+  Object.defineProperty(ctx, 'locked', { value: 1, writable: false, configurable: false });
+  await delay(300);
+  ctx.locked = 2; // the step already timed out: TypeError, context unchanged
+});
+```
+
+The guard is shallow. Objects reached through the context are still shared by reference, so an action that keeps mutating a nested object after the timeout still affects it. Cancel the underlying work yourself (for example with an `AbortController`) when a step can outlive its timeout.
 
 ## Nested Pipelines
 
