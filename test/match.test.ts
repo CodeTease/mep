@@ -93,4 +93,85 @@ describe("MatchPrompt", () => {
 
     expect(await promise).toEqual({ a: ["y"] });
   });
+
+  it("resolves multiple links in the order they were linked", async () => {
+    const prompt = new MatchPrompt({
+      message: "Match",
+      source: ["a"],
+      target: ["x", "y", "z"],
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey(" "); // Pick source "a".
+    await delay(10);
+    sendKey("\u001b[B"); // Move to target "y".
+    await delay(10);
+    sendKey(" "); // Link "a" -> "y".
+    await delay(10);
+    sendKey("\u001b[A"); // Move to target "x".
+    await delay(10);
+    sendKey(" "); // Link "a" -> "x".
+    sendKey("\r");
+
+    expect(await promise).toEqual({ a: ["y", "x"] });
+  });
+
+  it("uses the first target when target IDs are duplicated", async () => {
+    const prompt = new MatchPrompt({
+      message: "Match",
+      source: ["a"],
+      target: [
+        { id: "dup", label: "First", value: "first" },
+        { id: "dup", label: "Second", value: "second" },
+      ],
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey(" "); // Pick source "a".
+    await delay(10);
+    sendKey("\u001b[B"); // Move to the second target with the duplicate ID.
+    await delay(10);
+    sendKey(" "); // Link its ID.
+    sendKey("\r");
+
+    expect(await promise).toEqual({ a: ["first"] });
+  });
+
+  it("preserves a zero target value", async () => {
+    const prompt = new MatchPrompt({
+      message: "Match",
+      source: ["a"],
+      target: [{ id: "zero", label: "Zero", value: 0 }],
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey(" "); // Pick source "a".
+    await delay(10);
+    sendKey(" "); // Link "a" -> "zero".
+    sendKey("\r");
+
+    expect(await promise).toEqual({ a: [0] });
+  });
+
+  it("resolves a missing target ID to undefined", async () => {
+    const prompt = new MatchPrompt({
+      message: "Match",
+      source: ["a"],
+      target: ["x"],
+    });
+    (prompt as any).links.set("a", new Set(["missing"]));
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("\r");
+
+    expect(await promise).toEqual({ a: [undefined] });
+  });
 });
