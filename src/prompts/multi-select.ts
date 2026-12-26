@@ -20,10 +20,14 @@ export class MultiSelectPrompt<V> extends Prompt<any[], MultiSelectOptions<V>> {
     }
 
     private getFilteredChoices() {
-        if (!this.searchBuffer) return this.options.choices.map((c, i) => ({ ...c, originalIndex: i }));
-        return this.options.choices
-            .map((c, i) => ({ ...c, originalIndex: i }))
-            .filter((c) => c.title.toLowerCase().includes(this.searchBuffer.toLowerCase()));
+        const search = this.searchBuffer.toLowerCase();
+        const matches: { title: string; originalIndex: number }[] = [];
+        this.options.choices.forEach((choice, originalIndex) => {
+            if (!search || choice.title.toLowerCase().includes(search)) {
+                matches.push({ title: choice.title, originalIndex });
+            }
+        });
+        return matches;
     }
 
     protected render(_firstRender: boolean) {
