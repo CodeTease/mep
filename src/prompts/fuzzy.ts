@@ -15,6 +15,7 @@ export class FuzzySelectPrompt<V> extends SelectPrompt<V, FuzzySelectOptions<V>>
     }
 
     protected getFilteredChoices() {
+        if (!this.searchBuffer) return this.options.choices;
         // Safety check: this.filteredResults might be undefined if called from super() constructor
         return this.filteredResults || this.options.choices;
     }
