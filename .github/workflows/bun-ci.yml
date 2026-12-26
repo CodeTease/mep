@@ -8,8 +8,12 @@ on:
 
 jobs:
   build:
-    name: Test
-    runs-on: ubuntu-latest
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
