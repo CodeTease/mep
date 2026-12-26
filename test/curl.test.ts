@@ -51,6 +51,10 @@ describe("CurlPrompt nested editors", () => {
   });
 });
 
+// The prompt defaults to bash on POSIX and PowerShell on Windows.
+const defaultShellBinary = process.platform === "win32" ? "curl.exe" : "curl";
+const shellCyclesToCmd = process.platform === "win32" ? 1 : 2;
+
 describe("CurlPrompt command generation", () => {
   let stdoutSpy: jest.SpyInstance;
 
@@ -77,7 +81,7 @@ describe("CurlPrompt command generation", () => {
     const result = await promise;
 
     expect(result.url).toBe("");
-    expect(result.command).toBe("curl -X GET");
+    expect(result.command).toBe(`${defaultShellBinary} -X GET`);
   });
 
   it("should include a non-empty URL in the submitted command", async () => {
@@ -92,7 +96,9 @@ describe("CurlPrompt command generation", () => {
     sendKey("\r");
     const result = await promise;
 
-    expect(result.command).toBe("curl -X GET 'https://example.com/api'");
+    expect(result.command).toBe(
+      `${defaultShellBinary} -X GET 'https://example.com/api'`,
+    );
   });
 
   it("should keep the placeholder in the CMD preview while omitting it from submission", async () => {
@@ -103,7 +109,9 @@ describe("CurlPrompt command generation", () => {
 
     // Leave the URL section so 's' cycles the shell, then switch to CMD.
     sendKey("\t");
-    sendKey("s");
+    for (let i = 0; i < shellCyclesToCmd - 1; i++) {
+      sendKey("s");
+    }
     stdoutSpy.mockClear();
     sendKey("s");
 
