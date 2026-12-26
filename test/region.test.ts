@@ -59,4 +59,54 @@ describe("RegionPrompt", () => {
     sendKey("\r");
     await expect(promise).rejects.toThrow("No regions available to select");
   });
+
+  it("renders overlays grouped by rounded map row", async () => {
+    const prompt = new RegionPrompt({
+      message: "Region",
+      mapArt: ".......\n.......\n.......",
+      regions: [
+        { id: "top", label: "TOP", x: 0, y: 0.4, description: "Top region" },
+        { id: "mid", label: "MID", x: 2.6, y: 1.2 },
+        { id: "bottom", label: "BOT", x: 4, y: 2.4 },
+      ],
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    const output = stripAnsi(
+      stdoutSpy.mock.calls.map((call) => call[0]).join(""),
+    );
+    expect(output).toContain("\n  TOP....\n");
+    expect(output).toContain("\n  ...MID.\n");
+    expect(output).toContain("\n  ....BOT\n");
+    expect(output).toContain("top: Top region");
+
+    sendKey("\r");
+    expect(await promise).toBe("top");
+  });
+
+  it("preserves input order for overlapping labels on the same row", async () => {
+    const prompt = new RegionPrompt({
+      message: "Region",
+      mapArt: "....",
+      regions: [
+        { id: "first", label: "AB", x: 0, y: 0 },
+        { id: "second", label: "CD", x: 1, y: 0 },
+      ],
+      initial: "second",
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    const output = stripAnsi(
+      stdoutSpy.mock.calls.map((call) => call[0]).join(""),
+    );
+    expect(output).toContain("\n  ACD.\n");
+    expect(output).toContain("second");
+
+    sendKey("\r");
+    expect(await promise).toBe("second");
+  });
 });
