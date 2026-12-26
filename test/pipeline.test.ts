@@ -260,6 +260,8 @@ describe("Pipeline", () => {
   });
 
   describe("Timeout Limit", () => {
+    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
     it("should throw PipelineTimeoutError if step exceeds timeout", async () => {
       type Ctx = { a: number };
       const p = new Pipeline<Ctx>();
@@ -325,6 +327,125 @@ describe("Pipeline", () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+
+    it("should not let a timed-out step write into the returned context", async () => {
+      type Ctx = { a: string };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          await delay(60);
+          ctx.a = "LATE";
+        },
+        { timeout: 20, fallback: "fallback-value" },
+      );
+
+      const context = await p.run();
+      expect(context.a).toBe("fallback-value");
+
+      // The action keeps running after the timeout, but it must not change the
+      // context that run() already returned.
+      await delay(120);
+      expect(context.a).toBe("fallback-value");
+    });
+
+    it("should not let a timed-out step overwrite a later step", async () => {
+      type Ctx = { a: string };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          await delay(60);
+          ctx.a = "LATE";
+        },
+        { timeout: 20, fallback: "fallback-value" },
+      );
+      p.step("a", async () => "second-step");
+
+      const context = await p.run();
+      expect(context.a).toBe("second-step");
+
+      await delay(120);
+      expect(context.a).toBe("second-step");
+    });
+
+    it("should not let a timed-out anonymous step write into the returned context", async () => {
+      type Ctx = { a?: string };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        async (ctx) => {
+          await delay(60);
+          ctx.a = "LATE";
+          return { a: "LATE-RETURN" };
+        },
+        { timeout: 20, optional: true },
+      );
+
+      const context = await p.run();
+      expect(context.a).toBeUndefined();
+
+      await delay(120);
+      expect(context.a).toBeUndefined();
+    });
+
+    it("should ignore writes made after a timed step has settled", async () => {
+      type Ctx = { a: number; b?: number; c?: number };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          // Detached work that keeps writing after the step has settled.
+          void (async () => {
+            await delay(60);
+            ctx.a = 99;
+            ctx.b = 99;
+            Object.assign(ctx, { c: 99 });
+            delete ctx.a;
+          })();
+          return 1;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run();
+      expect(context.a).toBe(1);
+
+      await delay(120);
+      expect(context.a).toBe(1);
+      expect(context.b).toBeUndefined();
+      expect(context.c).toBeUndefined();
+    });
+
+    it("should keep context writes made before a timed step settles", async () => {
+      type Ctx = { a: number; b: number };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          ctx.b = 2;
+          await delay(10);
+          ctx.b = 3;
+          return 1;
+        },
+        { timeout: 1000 },
+      );
+
+      const res = await p.run();
+      expect(res.a).toBe(1);
+      expect(res.b).toBe(3);
+    });
+
+    it("should still run a nested pipeline inside a timed step", async () => {
+      type Ctx = { a: number; nested: { x: number } };
+      const main = new Pipeline<Ctx>();
+      const sub = new Pipeline<{ x: number }>();
+
+      sub.step("x", async () => 42);
+      main.step("nested", sub, { timeout: 1000 });
+
+      const res = await main.run();
+      expect(res.nested.x).toBe(42);
     });
   });
 

@@ -84,6 +84,54 @@ export class PipelineAbortError extends Error {
 }
 
 /**
+ * Wraps the live context in a proxy that stops accepting writes once the step
+ * that received it has settled.
+ *
+ * Racing a step against its timeout only stops waiting for the action, it cannot
+ * cancel the work behind it. A slow action therefore keeps running after the
+ * timeout already rejected, and handing it the live context lets it overwrite
+ * values (such as a `fallback`) in the object that `run()` finalized and
+ * returned. Late writes are silently ignored instead of throwing, so an action
+ * that is already detached from the pipeline cannot produce an unhandled
+ * rejection.
+ *
+ * The guard is shallow: it covers writes made through the context itself
+ * (assignment, `Object.assign`, `defineProperty`, `delete`). Objects reached
+ * through the context are still shared by reference.
+ */
+function guardContextWrites<Ctx extends Record<string, any>>(context: Ctx): { context: Ctx; settle: () => void } {
+    let settled = false;
+
+    const guarded = new Proxy(context, {
+        set(target, key, value) {
+            if (settled) {
+                return true;
+            }
+            return Reflect.set(target, key, value);
+        },
+        deleteProperty(target, key) {
+            if (settled) {
+                return true;
+            }
+            return Reflect.deleteProperty(target, key);
+        },
+        defineProperty(target, key, descriptor) {
+            if (settled) {
+                return true;
+            }
+            return Reflect.defineProperty(target, key, descriptor);
+        },
+    });
+
+    return {
+        context: guarded,
+        settle: () => {
+            settled = true;
+        },
+    };
+}
+
+/**
  * Pipeline (Workflow Engine)
  *
  * Implements a sequential workflow where steps are executed one by one,
@@ -223,14 +271,20 @@ export class Pipeline<Ctx extends Record<string, any> = Record<string, any>> {
                 let result: any;
                 if (step.timeout && step.timeout > 0) {
                     let timer: ReturnType<typeof setTimeout> | undefined;
+                    // A timed-out action keeps running, so it must not be able to
+                    // write into the context that `run()` is about to return.
+                    const guarded = guardContextWrites(context);
                     const timeoutPromise = new Promise<never>((_, reject) => {
                         timer = setTimeout(() => {
                             reject(new PipelineTimeoutError(`Step timed out after ${step.timeout}ms`, meta, context));
                         }, step.timeout);
                     });
                     try {
-                        result = await Promise.race([step.action(context, tasks), timeoutPromise]);
+                        result = await Promise.race([step.action(guarded.context, tasks), timeoutPromise]);
                     } finally {
+                        // The step settled (it completed, threw, or timed out), so any
+                        // further write from the action is dropped.
+                        guarded.settle();
                         // Clear the timer so it cannot keep the event loop alive after
                         // the step settles (or throws) before the timeout elapses.
                         if (timer !== undefined) {

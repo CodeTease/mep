@@ -122,6 +122,27 @@ You can pass a configuration object to any step to enable advanced capabilities:
 })
 ```
 
+### Timeouts
+
+`timeout` races the step's action against a timer. When the timer wins, the step fails with a `PipelineTimeoutError` (which `fallback`, `optional` and `onError` can handle), but the action itself is **not** cancelled and keeps running in the background.
+
+To keep the returned context stable, a timed step receives a guarded view of the context. Once the step has settled (it completed, threw, or timed out), further writes through that context are silently ignored, so a slow action can no longer overwrite a `fallback` value or the result of a later step:
+
+```typescript
+const pipeline = new Pipeline<{ a: string }>().step(
+  'a',
+  async (ctx) => {
+    await delay(300);
+    ctx.a = 'LATE'; // ignored: the step already timed out
+  },
+  { timeout: 20, fallback: 'fallback-value' },
+);
+
+const context = await pipeline.run(); // { a: 'fallback-value' }
+```
+
+The guard is shallow. It covers writes made through the context itself (assignment, `Object.assign`, `Object.defineProperty`, `delete`), but objects reached through the context are still shared by reference, so an action that keeps mutating a nested object after the timeout still affects it. Cancel the underlying work yourself (for example with an `AbortController`) when a step can outlive its timeout.
+
 ## Nested Pipelines
 
 You can easily nest pipelines. The nested pipeline acts as the action for the step!
