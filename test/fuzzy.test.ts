@@ -85,6 +85,29 @@ describe("FuzzySelectPrompt", () => {
 
     await expect(promise).resolves.toBe(1);
   });
+
+  it("clears a no-match filter and restores the full list on Enter", async () => {
+    const prompt = new FuzzySelectPrompt({
+      message: "Fuzzy",
+      choices: [
+        { title: "apple", value: "apple" },
+        { title: "banana", value: "banana" },
+      ],
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("z"); // No matches.
+    await delay(10);
+    sendKey("\r"); // Clears the filter.
+    await delay(10);
+    sendKey("\u001b[B"); // Move to the second choice in the restored list.
+    await delay(10);
+    sendKey("\r");
+
+    await expect(promise).resolves.toBe("banana");
+  });
 });
 
 describe("FuzzyMultiColumnPrompt", () => {
