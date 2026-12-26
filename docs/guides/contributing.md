@@ -17,6 +17,8 @@ We welcome contributions! Whether it's fixing bugs, adding new prompts, or impro
 - Lint code: `bun run lint`
 - Format code: `bun run fmt`
 
+> **Highly recommended:** Add or update focused tests in `test/` whenever prompt behavior changes, including when adding or modifying a public prompt.
+
 ## Style Guide
 
 - Use TypeScript.
