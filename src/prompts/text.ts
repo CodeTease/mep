@@ -15,6 +15,7 @@ export class TextPrompt<O extends TextOptions = TextOptions> extends Prompt<stri
     protected lastLinesUp: number = 0;
     private ghost: string = '';
     private validating: boolean = false;
+    private disposed: boolean = false;
 
     constructor(options: O) {
         super(options);
@@ -35,6 +36,8 @@ export class TextPrompt<O extends TextOptions = TextOptions> extends Prompt<stri
 
         if (result instanceof Promise) {
             result.then((suggestion) => {
+                // Ignore suggestions that resolve after the prompt has settled.
+                if (this.disposed) return;
                 // Check if value is still the same (avoid race condition)
                 if (this.segments.join('') === currentValue) {
                     if (suggestion.startsWith(currentValue) && suggestion.length > currentValue.length) {
@@ -202,6 +205,7 @@ export class TextPrompt<O extends TextOptions = TextOptions> extends Prompt<stri
     }
 
     protected cleanup() {
+        this.disposed = true;
         if (this.lastLinesUp > 0) {
             this.print(`\x1b[${this.lastLinesUp}B`);
             this.lastLinesUp = 0;

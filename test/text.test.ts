@@ -302,6 +302,29 @@ describe("TextPrompt", () => {
     expect(result).toBe("ok");
   });
 
+  it("should ignore an async suggestion that resolves after submit", async () => {
+    const prompt = new TextPrompt({
+      message: "Text",
+      suggest: async (value) => {
+        await delay(80);
+        return value + "-SUGGESTED";
+      },
+    });
+
+    const promise = prompt.run();
+    await delay(10);
+
+    sendKey("a");
+    sendKey("\r");
+    const result = await promise;
+    expect(result).toBe("a");
+
+    stdoutSpy.mockClear();
+    await delay(120);
+
+    expect(stdoutSpy).not.toHaveBeenCalled();
+  });
+
   it("should surface an async validator rejection without submitting", async () => {
     const prompt = new TextPrompt({
       message: "Text",
