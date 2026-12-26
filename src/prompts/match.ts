@@ -256,14 +256,16 @@ export class MatchPrompt extends Prompt<Record<string, any[]>, MatchOptions> {
             }
 
             // Submit Result: Record<SourceID, TargetValue[]>
+            const targetsById = new Map<string, MatchItem>();
+            for (const target of this.target) {
+                // Preserve the first match when IDs repeat.
+                if (!targetsById.has(target.id)) targetsById.set(target.id, target);
+            }
+
             const result: Record<string, any[]> = {};
-            for (const [sId, tIds] of Array.from(this.links.entries())) {
+            for (const [sId, tIds] of this.links) {
                 if (tIds.size > 0) {
-                    // Map Target IDs back to Values
-                    const values = Array.from(tIds).map((tid) => {
-                        return this.target.find((t) => t.id === tid)?.value;
-                    });
-                    result[sId] = values;
+                    result[sId] = Array.from(tIds, (tid) => targetsById.get(tid)?.value);
                 }
             }
             this.submit(result);
