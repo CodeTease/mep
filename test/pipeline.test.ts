@@ -260,6 +260,8 @@ describe("Pipeline", () => {
   });
 
   describe("Timeout Limit", () => {
+    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
     it("should throw PipelineTimeoutError if step exceeds timeout", async () => {
       type Ctx = { a: number };
       const p = new Pipeline<Ctx>();
@@ -325,6 +327,334 @@ describe("Pipeline", () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+
+    it("should not let a timed-out step write into the returned context", async () => {
+      type Ctx = { a: string };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          await delay(60);
+          ctx.a = "LATE";
+        },
+        { timeout: 20, fallback: "fallback-value" },
+      );
+
+      const context = await p.run();
+      expect(context.a).toBe("fallback-value");
+
+      // The action keeps running after the timeout, but it must not change the
+      // context that run() already returned.
+      await delay(120);
+      expect(context.a).toBe("fallback-value");
+    });
+
+    it("should not let a timed-out step overwrite a later step", async () => {
+      type Ctx = { a: string };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          await delay(60);
+          ctx.a = "LATE";
+        },
+        { timeout: 20, fallback: "fallback-value" },
+      );
+      p.step("a", async () => "second-step");
+
+      const context = await p.run();
+      expect(context.a).toBe("second-step");
+
+      await delay(120);
+      expect(context.a).toBe("second-step");
+    });
+
+    it("should not let a timed-out anonymous step write into the returned context", async () => {
+      type Ctx = { a?: string };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        async (ctx) => {
+          await delay(60);
+          ctx.a = "LATE";
+          return { a: "LATE-RETURN" };
+        },
+        { timeout: 20, optional: true },
+      );
+
+      const context = await p.run();
+      expect(context.a).toBeUndefined();
+
+      await delay(120);
+      expect(context.a).toBeUndefined();
+    });
+
+    it("should ignore writes made after a timed step has settled", async () => {
+      type Ctx = { a: number; b?: number; c?: number };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          // Detached work that keeps writing after the step has settled.
+          void (async () => {
+            await delay(60);
+            ctx.a = 99;
+            ctx.b = 99;
+            Object.assign(ctx, { c: 99 });
+            delete ctx.a;
+          })();
+          return 1;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run();
+      expect(context.a).toBe(1);
+
+      await delay(120);
+      expect(context.a).toBe(1);
+      expect(context.b).toBeUndefined();
+      expect(context.c).toBeUndefined();
+    });
+
+    it("should keep context writes made before a timed step settles", async () => {
+      type Ctx = { a: number; b: number };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          ctx.b = 2;
+          await delay(10);
+          ctx.b = 3;
+          return 1;
+        },
+        { timeout: 1000 },
+      );
+
+      const res = await p.run();
+      expect(res.a).toBe(1);
+      expect(res.b).toBe(3);
+    });
+
+    it("should still run a nested pipeline inside a timed step", async () => {
+      type Ctx = { a: number; nested: { x: number } };
+      const main = new Pipeline<Ctx>();
+      const sub = new Pipeline<{ x: number }>();
+
+      sub.step("x", async () => 42);
+      main.step("nested", sub, { timeout: 1000 });
+
+      const res = await main.run();
+      expect(res.nested.x).toBe(42);
+    });
+
+    it("should ignore a late prototype change", async () => {
+      type Ctx = { a: string };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          await delay(60);
+          Object.setPrototypeOf(ctx, { inherited: "HIJACKED" });
+        },
+        { timeout: 20, fallback: "fallback-value" },
+      );
+
+      const context = await p.run();
+      await delay(120);
+
+      expect(context.a).toBe("fallback-value");
+      expect(Object.getPrototypeOf(context)).toBe(Object.prototype);
+      expect((context as any).inherited).toBeUndefined();
+    });
+
+    it("should ignore a late preventExtensions", async () => {
+      type Ctx = { a: number };
+      const results: { prevented?: boolean; errors: unknown[] } = { errors: [] };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        "a",
+        async (ctx) => {
+          void (async () => {
+            await delay(60);
+            try {
+              results.prevented = Reflect.preventExtensions(ctx);
+            } catch (err) {
+              results.errors.push(err);
+            }
+          })();
+          return 1;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run();
+      await delay(120);
+
+      // Claiming success would break a Proxy invariant, so the guard reports the
+      // dropped operation as failed instead of letting the engine throw.
+      expect(results.errors).toEqual([]);
+      expect(results.prevented).toBe(false);
+      expect(Object.isExtensible(context)).toBe(true);
+    });
+
+    it("should drop late writes that a locked property cannot accept", async () => {
+      type Ctx = { locked: number; open: number; plain: number; acc: number };
+      const results: Record<string, unknown> = {};
+      const errors: unknown[] = [];
+      const p = new Pipeline<Ctx>();
+      p.step(
+        async (ctx) => {
+          Object.defineProperty(ctx, "locked", { value: 1, writable: false, configurable: false, enumerable: true });
+          Object.defineProperty(ctx, "open", { value: 1, writable: true, configurable: false, enumerable: true });
+          Object.defineProperty(ctx, "acc", { get: () => 1, configurable: false, enumerable: true });
+
+          void (async () => {
+            await delay(60);
+            // The Reflect forms report a failed operation instead of throwing, so
+            // an engine invariant violation would show up in `errors`.
+            try {
+              results.setLockedDifferent = Reflect.set(ctx, "locked", 2);
+              results.setLockedSame = Reflect.set(ctx, "locked", 1);
+              results.setAccessor = Reflect.set(ctx, "acc", 2);
+              results.deleteNonConfigurable = Reflect.deleteProperty(ctx, "open");
+              results.defineIncompatible = Reflect.defineProperty(ctx, "locked", { value: 2 });
+              results.defineNonConfigurable = Reflect.defineProperty(ctx, "plain", {
+                value: 2,
+                configurable: false,
+              });
+              results.defineReadOnly = Reflect.defineProperty(ctx, "open", { writable: false });
+            } catch (err) {
+              errors.push(err);
+            }
+          })();
+
+          return undefined;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run({ plain: 1 });
+      await delay(120);
+
+      expect(errors).toEqual([]);
+      expect(results.setLockedDifferent).toBe(false);
+      expect(results.setLockedSame).toBe(true);
+      expect(results.setAccessor).toBe(false);
+      expect(results.deleteNonConfigurable).toBe(false);
+      expect(results.defineIncompatible).toBe(false);
+      expect(results.defineNonConfigurable).toBe(false);
+      expect(results.defineReadOnly).toBe(false);
+
+      expect(context.locked).toBe(1);
+      expect(context.open).toBe(1);
+      expect(context.plain).toBe(1);
+      expect(context.acc).toBe(1);
+      expect(Object.getOwnPropertyDescriptor(context, "locked")?.configurable).toBe(false);
+      expect(Object.getOwnPropertyDescriptor(context, "open")?.writable).toBe(true);
+    });
+
+    it("should drop late writes that a non-extensible context cannot accept", async () => {
+      type Ctx = { existing: number; late?: number };
+      const results: Record<string, unknown> = {};
+      const errors: unknown[] = [];
+      const p = new Pipeline<Ctx>();
+      p.step(
+        async (ctx) => {
+          Object.preventExtensions(ctx);
+
+          void (async () => {
+            await delay(60);
+            try {
+              results.setNew = Reflect.set(ctx, "late", 2);
+              results.defineNew = Reflect.defineProperty(ctx, "late", { value: 2 });
+              results.deleteExisting = Reflect.deleteProperty(ctx, "existing");
+              results.setPrototypeOf = Reflect.setPrototypeOf(ctx, { hijacked: true });
+              results.preventExtensions = Reflect.preventExtensions(ctx);
+            } catch (err) {
+              errors.push(err);
+            }
+          })();
+
+          return undefined;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run({ existing: 1 });
+      await delay(120);
+
+      expect(errors).toEqual([]);
+      // The `set` invariants only cover own properties, so a dropped write of a
+      // new key can still be reported as successful.
+      expect(results.setNew).toBe(true);
+      expect(results.defineNew).toBe(false);
+      // `existing` is configurable, and a raw object would allow deleting it
+      // from a non-extensible object, but the `[[Delete]]` invariants forbid a
+      // trap from reporting that as successful.
+      expect(results.deleteExisting).toBe(false);
+      expect(results.setPrototypeOf).toBe(false);
+      expect(results.preventExtensions).toBe(true);
+
+      expect(context.existing).toBe(1);
+      expect(context.late).toBeUndefined();
+      expect(Object.isExtensible(context)).toBe(false);
+      expect(Object.getPrototypeOf(context)).toBe(Object.prototype);
+    });
+
+    it("should report a dropped delete of a configurable property on a non-extensible context as failed", async () => {
+      type Ctx = { existing: number };
+      const results: { deleted?: boolean; errors: unknown[] } = { errors: [] };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        async (ctx) => {
+          Object.preventExtensions(ctx);
+
+          void (async () => {
+            await delay(60);
+            try {
+              results.deleted = Reflect.deleteProperty(ctx, "existing");
+            } catch (err) {
+              results.errors.push(err);
+            }
+          })();
+
+          return undefined;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run({ existing: 1 });
+      await delay(120);
+
+      // Reporting success would break a `[[Delete]]` invariant ("a property
+      // cannot be reported as deleted if it exists as an own property of the
+      // target and the target is non-extensible") and make the engine throw.
+      expect(results.errors).toEqual([]);
+      expect(results.deleted).toBe(false);
+      expect(Object.getOwnPropertyDescriptor(context, "existing")?.configurable).toBe(true);
+      expect(Object.isExtensible(context)).toBe(false);
+      expect(context.existing).toBe(1);
+    });
+
+    it("should keep prototype and extensibility changes made before a timed step settles", async () => {
+      const proto = { inherited: "from-proto" };
+      type Ctx = { a: number };
+      const p = new Pipeline<Ctx>();
+      p.step(
+        async (ctx) => {
+          Object.setPrototypeOf(ctx, proto);
+          Object.preventExtensions(ctx);
+          return undefined;
+        },
+        { timeout: 1000 },
+      );
+
+      const context = await p.run({ a: 1 });
+
+      expect(Object.getPrototypeOf(context)).toBe(proto);
+      expect(Object.isExtensible(context)).toBe(false);
+      expect((context as any).inherited).toBe("from-proto");
     });
   });
 
