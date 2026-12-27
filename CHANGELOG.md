@@ -8,21 +8,59 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Exported `ColorPrompt` and `SliderPrompt` from the package entry point (`src/index.ts`).
+
+### Changed
+
+- **Performance**
+  - Detect duplicate and empty keys in a single pass when submitting `map`.
+  - Collect matching filtered choices in one pass in `multiSelect`.
+  - Group `region` overlays by map row once per render instead of scanning all regions per cell.
+  - Index targets by ID once when resolving submitted links in `match`.
+  - Index legend entries by value once per frame in `heatmap`.
+  - Index selected path nodes once per frame in `pattern`.
+  - Stat each autocomplete candidate once per directory scan in `file`.
+- **CI, documentation, and tooling**
+  - Expanded Bun CI test runs across `ubuntu-latest`, `windows-latest`, and `macos-latest`, scoped workflow triggers to build- and test-relevant paths, and updated `actions/checkout` to `v7`.
+  - Added `.gitattributes` to enforce LF line endings for text files and binary handling for media assets.
+  - Added GitBook Site Git Sync configuration (`docs/gitbook-docs.yaml`) and updated documentation for color formatting, slider bounds, dial precision, case-insensitive keypress filtering, phone empty-input validation, multi-line snippet carets, seat navigation, spreadsheet shortcuts, pipeline timeouts and completion hooks, and contributor test expectations.
+  - Updated development dependencies (`@swc/core`, `@types/node`, and `typescript`) and the lockfile.
+
 ### Fixed
 
-- **Spinner and process lifecycle**
+- **Lifecycle, timers, and pipelines**
+  - Attach `stdin` listeners before the initial render in `Prompt.run()`, cleaning up if initial render throws so prompts settling during first render do not leak listeners.
   - Ignore `EPIPE` when writing spinner frames, so a closed output pipe does not crash the prompt.
   - Let host `SIGINT` listeners finish their cleanup before the spinner exits.
+  - Run `onPipelineComplete` only when a `pipeline` succeeds, preventing failed or aborted runs from invoking it or masking the original error.
+  - Guard the `context` passed to timed `pipeline` steps so late property writes, deletions, prototype changes, and extensibility changes are dropped after the step settles.
+  - Clear the `gauge` animation and delayed submit timers on stop and cleanup.
+  - Clear the `editor` auto-launch timer (`waitUserInput: false`) before spawning and on cleanup so `Enter` or `Ctrl+C` cannot trigger duplicate or post-cancel launches.
+  - Complete `wait` immediately when `seconds <= 0` (auto-submitting when `autoSubmit` is enabled), and render `"Done!"` without the Enter prompt when `autoSubmit` is enabled.
+  - Start the `spam` decay timer when the prompt runs.
+  - Finalize an `exec` prompt on close instead of relying on process exit.
+  - Restore the console after overlapping `tasks` runners stop.
+- **Async input and search**
+  - Ignore async `suggest` callbacks in `text` that resolve after the prompt has settled.
+  - Track search generations in `autocomplete` so stale in-flight searches cannot clear the loading state or overwrite newer results.
+  - Ignore edits and repeated submissions while async verification is pending in `quizText`, and guard closed prompts from late verification or validation callbacks.
+  - Cancel pending debounced searches on cleanup and Backspace in `fuzzySelect` and `fuzzyMultiColumn`, and restore the full choice list when clearing a no-match filter in `fuzzySelect` without letting a stale search reset the selection.
 - **Selection and cursors**
-  - Track the `selectRange` anchor by choice identity instead of its filtered position.
+  - Track the `selectRange` and `multiRange` anchors by choice identity instead of filtered position.
   - Keep `transfer` cursors on real items after moving entries.
   - Keep the `sortGrid` cursor and swaps inside ragged rows.
   - Start a `pattern` drag on left press regardless of prior pointer motion.
   - Avoid mutating the caller's initial array in `list`.
   - Handle an empty choices list in `slot`.
+  - Ignore `Space` on empty choices in `dependency`, and validate queued dependency indices before mutating `checkedState`.
   - Render `region` maps that contain no regions.
   - Handle empty `miller` data without crashing.
   - Clear the `breadcrumbSearch` overlay when drilling down.
+  - Reveal the unfiltered choice list in `quizSelect` so the correct answer stays visible even when filtered out, keep both answers inside the visible window, and submit the captured selection value instead of a filtered position.
+  - Constrain horizontal moves in `seat` to selectable seats in the current row and pick the nearest selectable seat when moving vertically, skipping empty or all-gap rows so offset and ragged seats remain reachable.
+  - Use `Ctrl+S` instead of `s` to save and exit `spreadsheet`, allowing `s` to start cell editing in navigation mode; ignore Backspace in navigation mode and guard missing columns before editing.
 - **Input and value handling**
   - Preserve surrogate pairs in `input`, keeping emoji and non-BMP characters intact.
   - Parse clock strings supplied as the initial `time` value.
@@ -33,19 +71,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Preserve untouched initial expressions in `cron`.
   - Keep `0` and `false` values when editing `spreadsheet` cells, and ignore editing when there are no rows.
   - Render invalid `Date` values in `dataInspector` without throwing.
+  - Honor the requested `format` (`'hex'`, `'rgb'`, or `'hsl'`) for both the preview and submitted value in `color`.
+  - Clamp the initial value to `[min, max]` in `slider` (defaulting `NaN` or omitted `initial` to `min`) and avoid `Infinity` overflow across extreme bounds.
+  - Derive rounding precision in `dial` from `min`, `max`, `step`, and `initial` (up to 12 decimal places), keeping initial, clamped, displayed, and submitted values consistent.
+  - Honor `0` for `min` and `max` bounds and number-key input in `rating`.
+  - Match `keys` allowlist entries case-insensitively in `keypress` while returning the letter as typed.
+  - Reject empty numbers in `phone` before invoking any custom `validate` callback instead of submitting a bare dial code.
 - **External tools and rendering**
   - Reject `diff` when the delegated editor is cancelled.
   - Guard `setRawMode` in `editor` on non-TTY stdin.
-  - Finalize an `exec` prompt on close instead of relying on process exit.
-  - Start the `spam` decay timer when the prompt runs.
   - Clone `kanban` column structure without JSON serialization.
-  - Prevent duplicate editors and stdin listeners in `curl`.
+  - Prevent duplicate editors and stdin listeners in `curl`, and omit the `'http://localhost...'` placeholder URL from the submitted command when empty while keeping it in the live preview (including CMD preview).
+  - Resolve the caret row and visible column (`stringWidth`) from plain text in `snippet`, keeping the caret on the row of the focused placeholder in multi-line templates.
+  - Check own properties in `highlight` so inherited `Object.prototype` names do not resolve as language highlighters.
   - Avoid negative padding for wide and ZWJ `emoji`.
-  - Restore the console after overlapping `tasks` runners stop.
 
 ### Tests
 
-- Added regression coverage for the fixes above across the affected prompts.
+- Added dedicated unit test suites for `breadcrumbSearch`, `byte`, `color`, `curl`, `dataInspector`, `date`, `dependency`, `dial`, `diff`, `editor`, `exec`, `file`, `fuzzySelect`, `fuzzyMultiColumn`, `gauge`, `heatmap`, `keypress`, `miller`, `multiSelect`, `pattern`, `quizSelect`, `quizText`, `rating`, `region`, `seat`, `selectRange`, `semver`, `slot`, `sortGrid`, `spam`, `spreadsheet`, `transfer`, and `wait`.
+- Added regression coverage for the fixes and performance optimizations above across existing test suites (`autocomplete`, `base`, `calendar`, `highlight`, `input`, `kanban`, `list`, `match`, `phone`, `pipeline`, `slider`, `snippet`, `spinner`, `tasks`, `text`, `time`, and `prompts`).
+- Made `curl` and `exec` tests cross-platform across Linux, macOS, and Windows.
 
 ## [2.0.0-rc.2] - 2026-11-16
 
