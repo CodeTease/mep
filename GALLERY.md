@@ -1,305 +1,392 @@
-# Mep gallery
+# Mep Gallery
 
-This gallery showcases a variety of interactive command-line prompts created using the Mep library. Each example demonstrates different types of prompts and input handling capabilities.
+A visual showcase of **Mep** interactive prompts, utilities, and workflows recorded from [`examples/`](examples/) using [VHS](https://github.com/charmbracelet/vhs) tapes in [`assets/tapes/`](assets/tapes/).
 
-## Prompts
+> Looking for a single script covering additional prompts without standalone files in `examples/` (such as `secret`, `slider`, `range`, `rating`, `sort`, `transfer`, `keypress`, and `editor`)? See [`example.ts`](example.ts).
 
-### Text Prompt
+## Contents
 
-**Normal:**
-
-![Text Prompt - Normal](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/text-1.png)
-
-**Suggestion:**
-
-![Text Prompt - Suggestion](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/text-2.png)
-![Text Prompt - Suggestion GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/text-suggestion.gif)
-
-### Password Prompt
-
-![Password Prompt - 1](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/password-1.png)
-![Password Prompt - 2](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/password-2.png)
-
-### Secret Prompt
-
-![Secret Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/secret.gif)
-
-### Select Prompt
-
-![Select Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/select.png)
-![Select Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/select.gif)
-
-### Checkbox Prompt
-
-![Checkbox Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/checkbox.png)
-![Checkbox Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/checkbox.gif)
-
-### Number Prompt
-
-![Number Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/number.png)
-![Number Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/number.gif)
-
-### Toggle Prompt
-
-![Toggle Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/toggle.png)
-![Toggle Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/toggle.gif)
-
-### List Prompt
-
-![List Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/list.png)
-![List Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/list.gif)
-
-### Slider Prompt
-
-![Slider Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/slider.png)
-![Slider Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/slider.gif)
-
-### Range Prompt
-
-![Range Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/range.png)
-![Range Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/range.gif)
-
-### Rating Prompt
-
-![Rating Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/rating.png)
-![Rating Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/rating.gif)
-
-### Date Prompt
-
-![Date Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/date.png)
-![Date Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/date.gif)
-
-### File Prompt
-
-![File Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/file.gif)
-
-### Multi-Select Prompt
-
-![Multi-Select Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/multi-select.png)
-![Multi-Select Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/multi-select.gif)
-
-### Autocomplete Prompt
-
-![Autocomplete Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/autocomplete.png)
-![Autocomplete Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/autocomplete.gif)
-
-### Sort Prompt
-
-![Sort Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/sort.png)
-![Sort Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/sort.gif)
-
-### Transfer Prompt
-
-![Transfer Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/transfer.png)
-![Transfer Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/transfer.gif)
-
-### Table Prompt
-
-![Table Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/table.png)
-![Table Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/table.gif)
-
-### Confirm Prompt
-
-![Confirm Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/confirm.png)
-
-### Editor Prompt
-
-_Not available due to terminal limitations._
-
-### Keypress Prompt
-
-![Keypress Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/keypress.png)
-![Keypress Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/keypress.gif)
-
-### Tree Prompt
-
-![Tree Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/tree.png)
-![Tree Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/tree.gif)
-
-> _Example media of [Tree Prompt](examples/tree-prompt.ts)_
-
-### Form Prompt
-
-![Form Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/form.gif)
-
-> _Example media of [Form Prompt](examples/form-prompt.ts)_
-
-### Snippet Prompt
-
-![Snippet Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/snippet.gif)
-
-### Spam Prompt
-
-![Spam Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/spam.gif)
-
-> _Example media of [Spam Prompt](examples/spam-prompt.ts)_
-
-### Wait Prompt
-
-![Wait Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/wait.gif)
-
-> _Example media of [Wait Prompt](examples/wait-prompt.ts)_
-
-### Code Prompt
-
-![Code Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/code.gif)
-
-> _Example media of [Code Prompt](examples/code-prompt.ts)_
-
-### Cron Prompt
-
-![Cron Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/cron.gif)
-
-> _Example media of [Cron Prompt](examples/cron-prompt.ts)_
-
-### Color Prompt
-
-![Color Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/color.gif)
-
-> _Example media of [Color Prompt](examples/color-prompt.ts)_
-
-### Grid Prompt
-
-![Grid Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/grid.gif)
-
-> _Example media of [Grid Prompt](examples/grid-prompt.ts)_
-
-### Map Prompt
-
-![Map Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/map.gif)
-
-> _Example media of [Map Prompt](examples/map-prompt.ts)_
-
-### IP Prompt
-
-![IP Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/ip.gif)
-
-> _Example media of [IP Prompt](examples/ip-prompt.ts)_
-
-### SemVer Prompt
-
-![SemVer Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/semver.gif)
-
-> _Example media of [SemVer Prompt](examples/semver-prompt.ts)_
-
-### OTP Prompt
-
-![OTP Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/otp.gif)
-
-> _Example media of [OTP Prompt](examples/otp-prompt.ts)_
-
-### Quiz Select Prompt
-
-![Quiz Select Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/quiz-select.gif)
-
-> _Example media of [Quiz Select Prompt](examples/quiz-select-prompt.ts)_
-
-### Quiz Text Prompt
-
-![Quiz Text Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/quiz-text.gif)
-
-> _Example media of [Quiz Text Prompt](examples/quiz-text-prompt.ts)_
-
-### Kanban Prompt
-
-![Kanban Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/kanban.gif)
-
-> _Example media of [Kanban Prompt](examples/kanban-prompt.ts)_
-
-### Time Prompt
-
-![Time Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/time.gif)
-
-> _Example media of [Time Prompt](examples/time-prompt.ts)_
-
-### Heatmap Prompt
-
-![Heatmap Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/heatmap.gif)
-
-> _Example media of [Heatmap Prompt](examples/heatmap-prompt.ts)_
-
-### Box Prompt
-
-![Box Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/box.png)
-![Box Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/box.gif)
-
-> _Example media of [Box Prompt](examples/box-prompt.ts)_
-
-### Calendar Prompt
-
-**Single:**
-
-![Calendar Prompt - Single](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/calendar-single.gif)
-
-**Multi-Single:**
-
-![Calendar Prompt - Multi-Single](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/calendar-multi-single.gif)
-
-**Range:**
-
-![Calendar Prompt - Range](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/calendar-range.gif)
-
-**Multi-Range:**
-
-![Calendar Prompt - Multi-Range](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/calendar-multi-range.gif)
-
-> _Example media of [Calendar Prompt](examples/calendar-prompt.ts)_
-
-### Dependency Prompt
-
-![Dependency Prompt - 1](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/dependency-1.png)
-![Dependency Prompt - 2](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/dependency-2.png)
-![Dependency Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/dependency.gif)
-
-> _Example media of [Dependency Prompt](examples/dependency-prompts.ts)_
-
-### License Prompt
-
-![License Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/license.png)
-![License Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/license.gif)
-
-> _Example media of [License Prompt](examples/license-prompts.ts)_
-
-### Regex Prompt
-
-![Regex Prompt - Image](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/regex.png)
-![Regex Prompt - GIF](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/regex.gif)
-
-> _Example media of [Regex Prompt](examples/regex-prompt.ts)_
-
-### Byte Prompt
-
-![Byte Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/byte.gif)
-
-> _Example media of [Byte Prompt](examples/byte-prompt.ts)_
-
-### Slot Prompt
-
-![Slot Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/slot.gif)
-
-> _Example media of [Slot Prompt](examples/slot-prompt.ts)_
-
-### Gauge Prompt
-
-![Gauge Prompt](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/gauge.gif)
-
-> _Example media of [Gauge Prompt](examples/gauge-prompt.ts)_
-
-_More coming soon..._
+- [Basic Inputs & Forms](#basic-inputs--forms) — `text`, `password`, `number`, `toggle`, `confirm`, `form`, `date`, `time`, `color`, `list`, `byte`, `otp`
+- [Selection & Navigation](#selection--navigation) — `select`, `multiSelect`, `checkbox`, `autocomplete`, `fuzzySelect`, `fuzzyMultiColumn`, `multiRange`, `dependency`, `license`
+- [Filesystem & Trees](#filesystem--trees) — `file`, `tree`, `breadcrumb`, `treeSelect`, `breadcrumbSearch`
+- [Date, Time & Scheduling](#date-time--scheduling) — `calendar`, `time`, `cron`, `schedule`
+- [Data Visualization & Layouts](#data-visualization--layouts) — `table`, `heatmap`, `kanban`, `schedule`, `draw`, `grid`, `map`, `box`, `color`
+- [Developer, Network & CLI Tools](#developer-network--cli-tools) — `code`, `snippet`, `regex`, `semver`, `ip`, `phone`, `connectionString`, `curl`, `exec`
+- [Gamified & Quizzes](#gamified--quizzes) — `slot`, `gauge`, `spam`, `quizSelect`, `quizText`
+- [Utilities, Workflows & Extensions](#utilities-workflows--extensions) — `spinner`, `wait`, `tasks`, `Pipeline`, `MepCLI.register`
 
 ---
 
-## Other Features
+## Basic Inputs & Forms
+
+### Basic Prompts Suite
+
+Demonstrates `text` (with validation), `password`, `number` (step increments), `toggle`, and `confirm`.
+
+- **Example:** [`examples/basic-prompts.ts`](examples/basic-prompts.ts) · **Tape:** [`assets/tapes/basic-prompts.tape`](assets/tapes/basic-prompts.tape)
+
+![Basic Prompts Suite](assets/media/basic-prompts.gif)
+
+### Form Prompt
+
+Multi-field input form with field navigation (`Tab` / arrows) and per-field validation.
+
+- **Example:** [`examples/form-prompt.ts`](examples/form-prompt.ts) · **Tape:** [`assets/tapes/form-prompt.tape`](assets/tapes/form-prompt.tape)
+
+![Form Prompt](assets/media/form-prompt.gif)
+
+### Form, Date, Time, Color & List Suite
+
+Walks through `form`, `date` (with `min` constraints), `time`, `color`, and `list` tag entry.
+
+- **Example:** [`examples/form-prompts.ts`](examples/form-prompts.ts) · **Tape:** [`assets/tapes/form-prompts.tape`](assets/tapes/form-prompts.tape)
+
+![Form, Date, Time, Color & List Suite](assets/media/form-prompts.gif)
+
+### Byte Prompt
+
+Memory/storage size input with unit switching across `B`, `KB`, `MB`, `GB`, `TB`, and `PB`.
+
+- **Example:** [`examples/byte-prompt.ts`](examples/byte-prompt.ts) · **Tape:** [`assets/tapes/byte-prompt.tape`](assets/tapes/byte-prompt.tape)
+
+![Byte Prompt](assets/media/byte-prompt.gif)
+
+### OTP Prompt
+
+Fixed-length verification code input with per-digit cursor slots and automatic submission.
+
+- **Example:** [`examples/otp-prompt.ts`](examples/otp-prompt.ts) · **Tape:** [`assets/tapes/otp-prompt.tape`](assets/tapes/otp-prompt.tape)
+
+![OTP Prompt](assets/media/otp-prompt.gif)
+
+---
+
+## Selection & Navigation
+
+### Selection Prompts Suite
+
+Showcases `select`, `multiSelect`, `checkbox`, async `autocomplete`, and `fuzzySelect`.
+
+- **Example:** [`examples/selection-prompts.ts`](examples/selection-prompts.ts) · **Tape:** [`assets/tapes/selection-prompts.tape`](assets/tapes/selection-prompts.tape)
+
+![Selection Prompts Suite](assets/media/selection-prompts.gif)
+
+### Fuzzy Multi-Column Select Prompt
+
+2D grid selection combined with real-time fuzzy matching and character highlighting.
+
+- **Example:** [`examples/fuzzy-multi-column-prompt.ts`](examples/fuzzy-multi-column-prompt.ts) · **Tape:** [`assets/tapes/fuzzy-multi-column-prompt.tape`](assets/tapes/fuzzy-multi-column-prompt.tape)
+
+![Fuzzy Multi-Column Select Prompt](assets/media/fuzzy-multi-column-prompt.gif)
+
+### Multi-Range Prompt
+
+Select multiple discontinuous commit ranges by anchoring start and end points with `Space`.
+
+- **Example:** [`examples/multi-range-prompt.ts`](examples/multi-range-prompt.ts) · **Tape:** [`assets/tapes/multi-range-prompt.tape`](assets/tapes/multi-range-prompt.tape)
+
+![Multi-Range Prompt](assets/media/multi-range-prompt.gif)
+
+### Dependency Prompt
+
+Checkbox list that automatically resolves `dependsOn`, `conflictsWith`, and `triggers` rules.
+
+- **Example:** [`examples/dependency-prompts.ts`](examples/dependency-prompts.ts) · **Tape:** [`assets/tapes/dependency-prompts.tape`](assets/tapes/dependency-prompts.tape)
+
+![Dependency Prompt](assets/media/dependency-prompts.gif)
+
+### License Prompt
+
+Split-view SPDX license selector displaying permissions, conditions, and limitations on the right.
+
+- **Example:** [`examples/license-prompts.ts`](examples/license-prompts.ts) · **Tape:** [`assets/tapes/license-prompts.tape`](assets/tapes/license-prompts.tape)
+
+![License Prompt](assets/media/license-prompts.gif)
+
+---
+
+## Filesystem & Trees
+
+### Filesystem Prompts Suite
+
+Walks through `file` (path autocomplete), `tree`, `breadcrumb`, and `treeSelect` (hierarchical multi-select).
+
+- **Example:** [`examples/filesystem-prompts.ts`](examples/filesystem-prompts.ts) · **Tape:** [`assets/tapes/filesystem-prompts.tape`](assets/tapes/filesystem-prompts.tape)
+
+![Filesystem Prompts Suite](assets/media/filesystem-prompts.gif)
+
+### Tree Prompt
+
+Expandable/collapsible hierarchical tree selector (`Space`, arrows, `e` / `c`).
+
+- **Example:** [`examples/tree-prompt.ts`](examples/tree-prompt.ts) · **Tape:** [`assets/tapes/tree-prompt.tape`](assets/tapes/tree-prompt.tape)
+
+![Tree Prompt](assets/media/tree-prompt.gif)
+
+### Breadcrumb Search Prompt
+
+Breadcrumb directory navigator with instant fuzzy search filtering inside the active folder.
+
+- **Example:** [`examples/breadcrumb-search-prompt.ts`](examples/breadcrumb-search-prompt.ts) · **Tape:** [`assets/tapes/breadcrumb-search-prompt.tape`](assets/tapes/breadcrumb-search-prompt.tape)
+
+![Breadcrumb Search Prompt](assets/media/breadcrumb-search-prompt.gif)
+
+---
+
+## Date, Time & Scheduling
+
+### Calendar Prompt
+
+Demonstrates all four modes: single date, single range, multiple ranges, and multiple single dates.
+
+- **Example:** [`examples/calendar-prompt.ts`](examples/calendar-prompt.ts) · **Tape:** [`assets/tapes/calendar-prompt.tape`](assets/tapes/calendar-prompt.tape)
+
+![Calendar Prompt](assets/media/calendar-prompt.gif)
+
+### Time Prompt
+
+Scroll-wheel style `12h`/`24h` time picker with configurable minute steps.
+
+- **Example:** [`examples/time-prompt.ts`](examples/time-prompt.ts) · **Tape:** [`assets/tapes/time-prompt.tape`](assets/tapes/time-prompt.tape)
+
+![Time Prompt](assets/media/time-prompt.gif)
+
+### Cron Prompt
+
+Interactive 5-field cron expression builder with live field labels and bounds clamping.
+
+- **Example:** [`examples/cron-prompt.ts`](examples/cron-prompt.ts) · **Tape:** [`assets/tapes/cron-prompt.tape`](assets/tapes/cron-prompt.tape)
+
+![Cron Prompt](assets/media/cron-prompt.gif)
+
+### Schedule Prompt
+
+Interactive Gantt-style timeline for shifting task start/end dates and scrolling horizons.
+
+- **Example:** [`examples/schedule-prompt.ts`](examples/schedule-prompt.ts) · **Tape:** [`assets/tapes/schedule-prompt.tape`](assets/tapes/schedule-prompt.tape)
+
+![Schedule Prompt](assets/media/schedule-prompt.gif)
+
+---
+
+## Data Visualization & Layouts
+
+### Data Visualization Suite
+
+Showcases `table`, `heatmap`, `kanban`, `schedule`, and freehand Braille `draw` canvas.
+
+- **Example:** [`examples/data-visualization.ts`](examples/data-visualization.ts) · **Tape:** [`assets/tapes/data-visualization.tape`](assets/tapes/data-visualization.tape)
+
+![Data Visualization Suite](assets/media/data-visualization.gif)
+
+### Kanban Prompt
+
+Multi-column task board supporting keyboard grab-and-drop across columns.
+
+- **Example:** [`examples/kanban-prompt.ts`](examples/kanban-prompt.ts) · **Tape:** [`assets/tapes/kanban-prompt.tape`](assets/tapes/kanban-prompt.tape)
+
+![Kanban Prompt](assets/media/kanban-prompt.gif)
+
+### Grid Prompt
+
+2D boolean matrix selector with cell toggles plus row (`r`), column (`c`), all (`a`), and invert (`i`) shortcuts.
+
+- **Example:** [`examples/grid-prompt.ts`](examples/grid-prompt.ts) · **Tape:** [`assets/tapes/grid-prompt.tape`](assets/tapes/grid-prompt.tape)
+
+![Grid Prompt](assets/media/grid-prompt.gif)
+
+### Heatmap Prompt
+
+2D intensity grid selector with custom colored legend characters and direct numeric input.
+
+- **Example:** [`examples/heatmap-prompt.ts`](examples/heatmap-prompt.ts) · **Tape:** [`assets/tapes/heatmap-prompt.tape`](assets/tapes/heatmap-prompt.tape)
+
+![Heatmap Prompt](assets/media/heatmap-prompt.gif)
+
+### Map Prompt
+
+Key-value editor with masked secret fields, row creation (`Ctrl+N` / `Down`), and duplicate-key validation.
+
+- **Example:** [`examples/map-prompt.ts`](examples/map-prompt.ts) · **Tape:** [`assets/tapes/map-prompt.tape`](assets/tapes/map-prompt.tape)
+
+![Map Prompt](assets/media/map-prompt.gif)
+
+### Box Prompt
+
+CSS box-model editor (`top`, `right`, `bottom`, `left`) with directional focus and `+`/`-` stepping.
+
+- **Example:** [`examples/box-prompt.ts`](examples/box-prompt.ts) · **Tape:** [`assets/tapes/box-prompt.tape`](assets/tapes/box-prompt.tape)
+
+![Box Prompt](assets/media/box-prompt.gif)
+
+### Color Prompt
+
+TrueColor RGB slider picker with live swatch preview and hex/RGB/HSL output.
+
+- **Example:** [`examples/color-prompt.ts`](examples/color-prompt.ts) · **Tape:** [`assets/tapes/color-prompt.tape`](assets/tapes/color-prompt.tape)
+
+![Color Prompt](assets/media/color-prompt.gif)
+
+---
+
+## Developer, Network & CLI Tools
+
+### Code Prompt
+
+Template-driven code editor with syntax highlighting across JSON, TOML, Env, CSV, Shell, and Properties.
+
+- **Example:** [`examples/code-prompt.ts`](examples/code-prompt.ts) · **Tape:** [`assets/tapes/code-prompt.tape`](assets/tapes/code-prompt.tape)
+
+![Code Prompt](assets/media/code-prompt.gif)
+
+### Snippet Prompt
+
+Inline templated snippet editor with `Tab` navigation across `${variable}` placeholders.
+
+- **Example:** [`examples/snippet-prompt.ts`](examples/snippet-prompt.ts) · **Tape:** [`assets/tapes/snippet-prompt.tape`](assets/tapes/snippet-prompt.tape)
+
+![Snippet Prompt](assets/media/snippet-prompt.gif)
+
+### Regex Prompt
+
+Real-time regular expression builder showing live pass/fail test case indicators.
+
+- **Example:** [`examples/regex-prompt.ts`](examples/regex-prompt.ts) · **Tape:** [`assets/tapes/regex-prompt.tape`](assets/tapes/regex-prompt.tape)
+
+![Regex Prompt](assets/media/regex-prompt.gif)
+
+### SemVer Prompt
+
+Semantic version bumper calculating next `Patch`, `Minor`, and `Major` releases.
+
+- **Example:** [`examples/semver-prompt.ts`](examples/semver-prompt.ts) · **Tape:** [`assets/tapes/semver-prompt.tape`](assets/tapes/semver-prompt.tape)
+
+![SemVer Prompt](assets/media/semver-prompt.gif)
+
+### IP Prompt
+
+Segmented IPv4 octet input with `0–255` bounds checking and automatic octet advance.
+
+- **Example:** [`examples/ip-prompt.ts`](examples/ip-prompt.ts) · **Tape:** [`assets/tapes/ip-prompt.tape`](assets/tapes/ip-prompt.tape)
+
+![IP Prompt](assets/media/ip-prompt.gif)
+
+### Phone Prompt
+
+International phone number input with live formatting masks, country fuzzy search, and strict length validation.
+
+- **Example:** [`examples/phone-prompt.ts`](examples/phone-prompt.ts) · **Tape:** [`assets/tapes/phone-prompt.tape`](assets/tapes/phone-prompt.tape)
+
+![Phone Prompt](assets/media/phone-prompt.gif)
+
+### Connection String Wizard
+
+Guided multi-step database URL builder supporting network databases (`postgres`, etc.) and local `sqlite` paths.
+
+- **Example:** [`examples/connection-string-prompt.ts`](examples/connection-string-prompt.ts) · **Tape:** [`assets/tapes/connection-string-prompt.tape`](assets/tapes/connection-string-prompt.tape)
+
+![Connection String Wizard](assets/media/connection-string-prompt.gif)
+
+### cURL Builder Prompt
+
+Single-view HTTP request builder with shell switching (`bash` / `powershell` / `cmd`), nested headers map, and JSON body editor.
+
+- **Example:** [`examples/curl-prompt.ts`](examples/curl-prompt.ts) · **Tape:** [`assets/tapes/curl-prompt.tape`](assets/tapes/curl-prompt.tape)
+
+![cURL Builder Prompt](assets/media/curl-prompt.gif)
+
+### Exec Prompt
+
+Shell command runner displaying live status, streaming log tail, error capture, and timeouts.
+
+- **Example:** [`examples/exec-prompt.ts`](examples/exec-prompt.ts) · **Tape:** [`assets/tapes/exec-prompt.tape`](assets/tapes/exec-prompt.tape)
+
+![Exec Prompt](assets/media/exec-prompt.gif)
+
+---
+
+## Gamified & Quizzes
+
+### Slot Machine Prompt
+
+Animated multi-row slot spinner with deceleration physics on stop.
+
+- **Example:** [`examples/slot-prompt.ts`](examples/slot-prompt.ts) · **Tape:** [`assets/tapes/slot-prompt.tape`](assets/tapes/slot-prompt.tape)
+
+![Slot Machine Prompt](assets/media/slot-prompt.gif)
+
+### Rhythm Gauge Prompt
+
+Timing challenge where stopping the oscillating needle inside the green zone scores `PERFECT!`.
+
+- **Example:** [`examples/gauge-prompt.ts`](examples/gauge-prompt.ts) · **Tape:** [`assets/tapes/gauge-prompt.tape`](assets/tapes/gauge-prompt.tape)
+
+![Rhythm Gauge Prompt](assets/media/gauge-prompt.gif)
+
+### Spam Prompt
+
+Key-mashing confirmation prompt with progress decay requiring rapid `Space` presses before `Enter`.
+
+- **Example:** [`examples/spam-prompt.ts`](examples/spam-prompt.ts) · **Tape:** [`assets/tapes/spam-prompt.tape`](assets/tapes/spam-prompt.tape)
+
+![Spam Prompt](assets/media/spam-prompt.gif)
+
+### Quiz Select Prompt
+
+Multiple-choice quiz that reveals correctness and an explanation before advancing.
+
+- **Example:** [`examples/quiz-select-prompt.ts`](examples/quiz-select-prompt.ts) · **Tape:** [`assets/tapes/quiz-select-prompt.tape`](assets/tapes/quiz-select-prompt.tape)
+
+![Quiz Select Prompt](assets/media/quiz-select-prompt.gif)
+
+### Quiz Text Prompt
+
+Free-text quiz supporting custom verification logic and post-answer explanation reveal.
+
+- **Example:** [`examples/quiz-text-prompt.ts`](examples/quiz-text-prompt.ts) · **Tape:** [`assets/tapes/quiz-text-prompt.tape`](assets/tapes/quiz-text-prompt.tape)
+
+![Quiz Text Prompt](assets/media/quiz-text-prompt.gif)
+
+---
+
+## Utilities, Workflows & Extensions
+
+### Spinner Utility
+
+Standalone loading indicator with success completion state.
+
+- **Example:** [`examples/spinner.ts`](examples/spinner.ts) · **Tape:** [`assets/tapes/spinner.tape`](assets/tapes/spinner.tape)
+
+![Spinner Utility](assets/media/spinner.gif)
+
+### Wait Prompt
+
+Countdown timer prompt that automatically proceeds when elapsed.
+
+- **Example:** [`examples/wait-prompt.ts`](examples/wait-prompt.ts) · **Tape:** [`assets/tapes/wait-prompt.tape`](assets/tapes/wait-prompt.tape)
+
+![Wait Prompt](assets/media/wait-prompt.gif)
 
 ### Task Runner
 
-![Task Runner](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/task-runner.gif)
+Concurrent spinners and progress bars with warnings, dynamic task insertion, and buffered console logs.
 
-> _Example media of [Task Runner](examples/task-runner.ts)_
+- **Example:** [`examples/task-runner.ts`](examples/task-runner.ts) · **Tape:** [`assets/tapes/task-runner.tape`](assets/tapes/task-runner.tape)
 
-### Pipeline
+![Task Runner](assets/media/task-runner.gif)
 
-![Pipeline - 1](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/pipeline-1.gif)
-![Pipeline - 2](https://raw.githubusercontent.com/CodeTease/mep/refs/heads/main/media/pipeline-2.gif)
+### Pipeline Workflow Engine
 
-> _Example media of [Pipeline](examples/pipeline-demo.ts)_
+Sequential workflow chaining `text`, conditional `stepIf` `number` & `text`, and `confirm` steps into a typed context.
+
+- **Example:** [`examples/pipeline-demo.ts`](examples/pipeline-demo.ts) · **Tape:** [`assets/tapes/pipeline-demo.tape`](assets/tapes/pipeline-demo.tape)
+
+![Pipeline Workflow Engine](assets/media/pipeline-demo.gif)
+
+### Extension Registry (Custom Prompt)
+
+Custom animated `ConfettiPrompt` subclass registered via `MepCLI.register()` and invoked with `MepCLI.prompt()`.
+
+- **Example:** [`examples/extension-registry.ts`](examples/extension-registry.ts) · **Tape:** [`assets/tapes/extension-registry.tape`](assets/tapes/extension-registry.tape)
+
+![Extension Registry (Custom Prompt)](assets/media/extension-registry.gif)
