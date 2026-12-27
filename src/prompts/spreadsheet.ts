@@ -47,7 +47,7 @@ export class SpreadsheetPrompt extends Prompt<Record<string, any>[], Spreadsheet
         const mode = this.editMode ? `${ANSI.FG_YELLOW}[EDIT]${ANSI.RESET}` : `${ANSI.FG_BLUE}[NAV]${ANSI.RESET}`;
         output += `${theme.title}${this.options.message} ${mode}${ANSI.RESET}\n`;
 
-        output += `${ANSI.DIM}(Arrows: Move, Enter/Type: Edit, Esc: Cancel)${ANSI.RESET}\n`;
+        output += `${ANSI.DIM}(Arrows: Move, Enter/Type: Edit, Esc: Cancel edit)${ANSI.RESET}\n`;
 
         // Viewport Logic (Rows)
         const maxScrollRow = Math.max(0, this.data.length - this.viewportHeight);
@@ -125,9 +125,9 @@ export class SpreadsheetPrompt extends Prompt<Record<string, any>[], Spreadsheet
 
         // Footer / Status
         if (this.editMode) {
-            output += `\n${ANSI.FG_YELLOW}Editing cell (${this.cursorRow + 1}, ${this.options.columns[this.cursorCol].name}). Press Enter to save.${ANSI.RESET}`;
+            output += `\n${ANSI.FG_YELLOW}Editing cell (${this.cursorRow + 1}, ${this.options.columns[this.cursorCol].name}). Press Enter to save, Esc to cancel.${ANSI.RESET}`;
         } else {
-            output += `\n${ANSI.DIM}Press 's' or Enter to Save & Exit${ANSI.RESET}`;
+            output += `\n${ANSI.DIM}Press Ctrl+S to Save & Exit${ANSI.RESET}`;
         }
 
         this.renderFrame(output);
@@ -205,16 +205,14 @@ export class SpreadsheetPrompt extends Prompt<Record<string, any>[], Spreadsheet
             return;
         }
 
-        // Shortcuts
-        if (char === 's') {
+        // Save & Exit (Ctrl+S)
+        if (char === '\x13') {
             this.submit(this.data);
             return;
         }
 
-        // Removed 'q' unsafe exit.
-
         // Typing starts editing
-        if (!/^[\x00-\x1F]/.test(char)) {
+        if (char !== '\x7f' && !/^[\x00-\x1F]/.test(char)) {
             this.startEditing(char);
         }
     }
@@ -223,7 +221,7 @@ export class SpreadsheetPrompt extends Prompt<Record<string, any>[], Spreadsheet
         if (this.data.length === 0) return;
 
         const col = this.options.columns[this.cursorCol];
-        if (col.editable === false) return;
+        if (!col || col.editable === false) return;
 
         this.editMode = true;
         const currentVal = String(this.data[this.cursorRow][col.key] ?? '');

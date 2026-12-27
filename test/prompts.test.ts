@@ -381,7 +381,7 @@ describe("Complex Prompts", () => {
       await delay(10);
 
       // Save global
-      sendKey("s");
+      sendKey("\x13");
 
       const result = await promise;
       expect(result[0].name).toBe("Doe");
@@ -439,7 +439,7 @@ describe("Complex Prompts", () => {
       sendKey("\r");
       await delay(10);
 
-      sendKey("s");
+      sendKey("\x13");
       await expect(promise).resolves.toEqual([]);
     });
   });
