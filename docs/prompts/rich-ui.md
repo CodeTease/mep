@@ -116,6 +116,8 @@ const env = await MepCLI.map({
 
 The `seat` prompt allows selecting seats from a visual layout (e.g., cinema, airplane).
 
+Arrow keys skip gaps (`_` and spaces) and move vertically to the nearest seat in the next row that has seats, so diagonally offset or ragged rows remain reachable.
+
 ```typescript
 const seats = await MepCLI.seat({
   message: "Choose your seats",

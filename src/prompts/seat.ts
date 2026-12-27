@@ -19,7 +19,6 @@ export class SeatPrompt extends Prompt<string[], SeatOptions> {
     private selected: Set<string> = new Set();
 
     private height: number = 0;
-    private width: number = 0;
     private initializedCursor = false;
 
     constructor(options: SeatOptions) {
@@ -35,11 +34,8 @@ export class SeatPrompt extends Prompt<string[], SeatOptions> {
 
     private parseLayout() {
         this.height = this.options.layout.length;
-        this.width = 0;
 
         this.grid = this.options.layout.map((line, y) => {
-            if (line.length > this.width) this.width = line.length;
-
             return line.split('').map((char, x) => {
                 const isGap = char === '_' || char === ' ';
                 // Convention: 'X' is occupied.
@@ -163,30 +159,46 @@ export class SeatPrompt extends Prompt<string[], SeatOptions> {
     }
 
     private move(dx: number, dy: number) {
-        let nx = this.cursorX;
-        let ny = this.cursorY;
-        let limit = Math.max(this.width, this.height) + 10;
-
-        do {
-            nx += dx;
-            ny += dy;
-            limit--;
-
-            // Boundary Check
-            if (ny < 0 || ny >= this.height) return;
-            const row = this.grid[ny];
+        if (dx !== 0) {
+            const row = this.grid[this.cursorY];
             if (!row) return;
-            if (nx < 0 || nx >= row.length) return;
 
-            const node = row[nx];
-            // Stop if node is selectable (seat or occupied seat)
-            // Skip gaps ('_' or ' ')
-            if (node.selectable) {
-                this.cursorX = nx;
-                this.cursorY = ny;
-                this.render(false);
-                return;
+            for (let nx = this.cursorX + dx; nx >= 0 && nx < row.length; nx += dx) {
+                if (row[nx].selectable) {
+                    this.cursorX = nx;
+                    this.render(false);
+                    return;
+                }
             }
-        } while (limit > 0);
+            return;
+        }
+
+        if (dy !== 0) {
+            for (let ny = this.cursorY + dy; ny >= 0 && ny < this.height; ny += dy) {
+                const row = this.grid[ny];
+                if (!row) continue;
+
+                // Pick the closest selectable seat in the target row so
+                // diagonally offset or ragged rows stay reachable.
+                let bestX = -1;
+                let bestDist = Infinity;
+                for (let x = 0; x < row.length; x++) {
+                    if (!row[x].selectable) continue;
+                    const dist = Math.abs(x - this.cursorX);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestX = x;
+                        if (dist === 0) break;
+                    }
+                }
+
+                if (bestX !== -1) {
+                    this.cursorX = bestX;
+                    this.cursorY = ny;
+                    this.render(false);
+                    return;
+                }
+            }
+        }
     }
 }
