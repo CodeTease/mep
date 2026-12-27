@@ -1,7 +1,4 @@
 node_modules/
 dist/
 .vscode/
-*.vegh
-.p/
-*.tape
 coverage
