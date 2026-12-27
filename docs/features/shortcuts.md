@@ -116,6 +116,24 @@ The Grid prompt (Matrix selection) includes robust shortcuts for bulk actions.
 </details>
 
 <details>
+<summary><b>Spreadsheet Prompt</b></summary>
+
+- **Keyboard (Navigation Mode):**
+  - `Arrows` / `Tab` / `Shift + Tab`: Move between cells.
+  - `Enter` / `Typing`: Edit the focused cell.
+  - `Ctrl + S`: Save & Exit.
+
+- **Keyboard (Edit Mode):**
+  - `Enter`: Save cell edit and return to navigation mode.
+  - `Esc`: Cancel cell edit and return to navigation mode.
+  - `Backspace`: Delete last character.
+
+- **Mouse:**
+  - `Scroll`: Move cursor up/down rows.
+
+</details>
+
+<details>
 <summary><b>IP Prompt</b></summary>
 
 - **Keyboard:**

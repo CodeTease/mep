@@ -45,6 +45,8 @@ const data = await MepCLI.spreadsheet({
 
 Cell values are rendered with nullish semantics: `0` and `false` are shown and edited as-is, while `null` and `undefined` render blank. Saving an unedited cell keeps its original value, so a `0` cell does not turn into a string.
 
+In navigation mode, `Arrow` keys and `Tab` / `Shift+Tab` move between cells, `Enter` or typing any printable character starts editing the focused cell, and `Ctrl+S` saves and exits. While editing a cell, `Enter` saves the cell and `Esc` cancels the edit back to navigation mode.
+
 ## Grid
 
 The `grid` prompt creates a checkbox matrix (rows x columns).
